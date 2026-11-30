@@ -479,7 +479,7 @@ async function saveHl(){const t=$('#hT').value.trim(),mid=$('#hM').value,e=$('#h
 function findSrc(src){return hlItems().find(o=>o.src===src)}
 
 function play(src){const o=findSrc(src);if(!o)return;$('#pvT').textContent=o.t;$('#pvS').textContent=o.s;
-  const id=encodeURIComponent(o.fid),direct=localBlobs[o.fid]||`https://drive.usercontent.google.com/download?id=${id}&export=download`;
+  const id=encodeURIComponent(o.fid),KEY=String(window.FC_DRIVE_KEY||''),direct=localBlobs[o.fid]||(KEY?`https://www.googleapis.com/drive/v3/files/${id}?alt=media&key=${encodeURIComponent(KEY)}`:`https://drive.usercontent.google.com/download?id=${id}&export=download`);
   const frame=`<div class="pvfr"><iframe src="https://drive.google.com/file/d/${id}/preview" allow="autoplay; fullscreen" allowfullscreen title="${esc(o.t)}"></iframe></div>`;
   const poster=o.th&&/^data:image\//.test(o.th)?` poster="${esc(o.th)}"`:'';
   $('#pvM').innerHTML=o.kind==='image'?`<img id="pvI" src="${esc(direct)}" alt="${esc(o.t)}">`:`<video id="pvV" controls autoplay playsinline preload="auto"${poster} src="${esc(direct)}"></video>`;
