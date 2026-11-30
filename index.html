@@ -196,6 +196,22 @@ a.drive{width:100%;text-decoration:none;margin:8px 0 4px}
 .pinrow{display:flex;gap:8px}.pinrow input{flex:1;min-height:46px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-size:16px}
 .hlsel{max-width:320px}
 .hgrid{align-items:start}button.hc{margin:0;font:inherit;color:inherit}
+.dg{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:0 12px}
+.dg summary{display:flex;justify-content:space-between;align-items:center;min-height:48px;font-weight:600;cursor:pointer;list-style:none}
+.dg summary::-webkit-details-marker{display:none}
+.dg summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);margin-left:10px;transition:transform .2s}
+.dg[open] summary::after{transform:rotate(-135deg)}
+.dg summary span{flex:1}.dg summary b{font:800 24px/1 var(--disp)}
+.dg[open]{padding-bottom:8px}
+.sl span small{margin-left:6px;font-size:11px;color:var(--mut);font-weight:500}
+.v-hi{color:#2f7de1}.v-md{color:var(--ink)}.v-lo{color:var(--mut)}.v-xl{color:var(--loss)}
+:root[data-theme=dark] .v-hi{color:#6aa8ff}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .v-hi{color:#6aa8ff}}
+.dv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.dvg{background:var(--soft);border-radius:12px;padding:10px 12px}
+.dvh{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:14px;padding-bottom:6px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+.dvh b{font:800 26px/1 var(--disp)}
+.dvr{display:flex;justify-content:space-between;font-size:13.5px;padding:2px 0}
+.dvr b{font:700 16px/1.3 var(--disp)}
 .paid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
 .paid .z{color:var(--mut)}
 .note{margin:12px 16px 0;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:13.5px;color:var(--mut)}
@@ -297,7 +313,16 @@ h3{font:700 16px/1.3 var(--body);margin:18px 0 10px}
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ATTR=[['pac','Tốc độ'],['sho','Dứt điểm'],['pas','Chuyền bóng'],['dri','Rê bóng'],['def','Phòng ngự'],['phy','Thể lực']];
+const ATTR=[['pac','Tốc độ'],['sho','Sút'],['pas','Chuyền'],['dri','Rê bóng'],['def','Phòng thủ'],['phy','Thể lực']];
+const DET={pac:[['acc','Tăng tốc',45],['spr','Tốc độ chạy',55]],
+  sho:[['pos','Chọn vị trí',5],['fin','Dứt điểm',45],['spw','Lực sút',20],['lsh','Sút xa',20],['vol','Vô-lê',5],['pen','Penalty',5]],
+  pas:[['vis','Tầm nhìn',20],['cro','Tạt bóng',20],['fk','Đá phạt',5],['spa','Chuyền ngắn',35],['lpa','Chuyền dài',15],['cur','Sút xoáy',5]],
+  dri:[['agi','Khéo léo',10],['bal','Thăng bằng',5],['rea','Phản ứng',5],['bco','Giữ bóng',30],['drb','Rê bóng',45],['com','Bình tĩnh',5]],
+  def:[['int','Cắt bóng',20],['hea','Đánh đầu',10],['mar','Kèm người',30],['stk','Lấy bóng',30],['sli','Xoạc bóng',10]],
+  phy:[['jum','Nhảy',5],['sta','Thể lực',25],['str','Sức mạnh',50],['agg','Quyết đoán',20]]};
+const catVal=(det,c)=>Math.round(DET[c].reduce((s,[k,,w])=>s+(+det[k]||50)*w,0)/100);
+function ensureDet(P){P.attrs=P.attrs||{};if(!P.det){P.det={};for(const[c]of ATTR)for(const[k]of DET[c])P.det[k]=+P.attrs[c]||60}for(const[c]of ATTR){for(const[k]of DET[c])if(P.det[k]==null)P.det[k]=+P.attrs[c]||60;P.attrs[c]=catVal(P.det,c)}}
+const vcls=v=>v>=85?'v-hi':v>=70?'v-md':v>=50?'v-lo':'v-xl';
 const POS={GK:'Thủ môn',HV:'Hậu vệ',TV:'Tiền vệ',TD:'Tiền đạo'};
 const RES={W:'Thắng',D:'Hoà',L:'Thua'},RES1={W:'T',D:'H',L:'B'};
 const BOARDS={g:['Phá lưới','Vua phá lưới','bàn thắng',s=>s.g],a:['Kiến tạo','Vua kiến tạo','kiến tạo',s=>s.a],ga:['Bàn + kiến tạo','Đóng góp nhiều nhất','bàn + kiến tạo',s=>s.g+s.a],apps:['Ra sân','Chăm ra sân nhất','trận đã đá',s=>s.apps]};
@@ -574,14 +599,15 @@ function radar(a){const cx=170,cy=150,R=92,n=ATTR.length;const pt=(i,r)=>{const 
   ${ATTR.map(([k],i)=>{const[x,y]=pt(i,R*(+a[k]||50)/99);return `<circle cx="${x}" cy="${y}" r="4" fill="#ff4a52" stroke="#151515" stroke-width="2"/>`}).join('')}${lab}</svg>`}
 function openPlayer(id){const p=id&&pById(id);
   P=p?JSON.parse(JSON.stringify(p)):{id:uid(),name:'',num:'',pos:'TV',attrs:Object.fromEntries(ATTR.map(([k])=>[k,60]))};
-  P.attrs=P.attrs||{};ATTR.forEach(([k])=>{if(P.attrs[k]==null)P.attrs[k]=60});
+  P.attrs=P.attrs||{};ATTR.forEach(([k])=>{if(P.attrs[k]==null)P.attrs[k]=60});ensureDet(P);
   const s=p?stats()[p.id]:{apps:0,g:0,a:0,w:0};
   sheet(p?'Thẻ cầu thủ':'Thêm cầu thủ',`<div class="pc grass"><div class="pc-top"><div class="ovr"><b id="pOvr">${ovr(P)}</b><span>Chỉ số tổng</span></div><div class="pc-id"><span class="meta" id="pMeta">${P.num?'Số '+esc(P.num)+', ':''}${POS[P.pos]||''}</span><strong id="pNm">${esc(P.name||'Cầu thủ mới')}</strong></div></div><div class="radar" id="pRad">${radar(P.attrs)}</div></div>
-  ${p?`<div class="kp"><div><b>${s.apps}</b><span>Trận</span></div><div><b>${s.g}</b><span>Bàn</span></div><div><b>${s.a}</b><span>Kiến tạo</span></div><div><b>${s.apps?Math.round(s.w/s.apps*100):0}%</b><span>Thắng</span></div></div><section id="pHL"></section>`:''}
+  ${p?`<div class="kp"><div><b>${s.apps}</b><span>Trận</span></div><div><b>${s.g}</b><span>Bàn</span></div><div><b>${s.a}</b><span>Kiến tạo</span></div><div><b>${s.apps?Math.round(s.w/s.apps*100):0}%</b><span>Thắng</span></div></div>${canWrite?'':detailView(P)}<section id="pHL"></section>`:''}
   ${canWrite?`<form id="pf" novalidate><div class="row2" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)"><label class="f">Tên cầu thủ<input id="pName" value="${esc(P.name)}" placeholder="Ví dụ: Minh Quân" autocomplete="off"></label><label class="f">Số áo<input id="pNum" inputmode="numeric" value="${esc(P.num)}" placeholder="10"></label></div>
   <label class="f">Vị trí<select id="pPos">${Object.entries(POS).map(([k,v])=>`<option value="${k}"${k===P.pos?' selected':''}>${v}</option>`).join('')}</select></label>
-  <h3>Chỉ số (1–99)</h3>${ATTR.map(([k,t])=>`<label class="sl"><span>${t}</span><input type="range" min="1" max="99" data-k="${k}" value="${+P.attrs[k]}"><output id="o-${k}">${+P.attrs[k]}</output></label>`).join('')}
+  <h3>Chỉ số chi tiết (1–99)</h3><p class="gd" style="margin:-4px 0 10px">Mỗi chỉ số tổng tự tính từ các chỉ số con theo tỉ trọng giống FIFA. Bấm vào từng nhóm để chỉnh.</p>${ATTR.map(([c,t])=>`<details class="dg"><summary><span>${t}</span><b id="c-${c}" class="${vcls(P.attrs[c])}">${P.attrs[c]}</b></summary>${DET[c].map(([k,n,w])=>`<label class="sl"><span>${n}<small>${w}%</small></span><input type="range" min="1" max="99" data-d="${k}" data-c="${c}" value="${+P.det[k]}"><output id="o-${k}">${+P.det[k]}</output></label>`).join('')}</details>`).join('')}
   <p class="err" id="pErr"></p><div class="actions">${p?'<button type="button" class="btn danger" data-act="delPlayer">Xoá cầu thủ</button>':''}<button class="btn pri" type="submit">${p?'Lưu thay đổi':'Thêm vào đội'}</button></div></form>`:''}`);if(p){phl='g';drawPHL(p.id)}}
+function detailView(P){return `<h3>Chỉ số chi tiết</h3><div class="dv">${ATTR.map(([c,t])=>`<div class="dvg"><div class="dvh"><span>${t}</span><b class="${vcls(P.attrs[c])}">${P.attrs[c]}</b></div>${DET[c].map(([k,n])=>`<div class="dvr"><span>${n}</span><b class="${vcls(+P.det[k])}">${+P.det[k]}</b></div>`).join('')}</div>`).join('')}</div>`}
 function drawPHL(pid){const el=$('#pHL');if(!el)return;const all=hlItems();
   const G=all.filter(x=>x.k==='goal'&&x.sc===pid),A=all.filter(x=>x.k==='goal'&&x.as===pid).map(x=>({...x,tagT:'Kiến tạo',t:!x.sc?'Kiến tạo':'Kiến tạo cho '+(x.sc==='og'?'pha phản lưới':x.sc==='guest'?'ngoại binh':pName(x.sc))})),O=all.filter(x=>x.k==='hl'&&x.pid===pid);
   const tabs=[['g','Bàn thắng',G],['a','Kiến tạo',A]];if(O.length)tabs.push(['o','Pha khác',O]);if(!tabs.some(t=>t[0]===phl))phl='g';
@@ -590,7 +616,7 @@ function drawPHL(pid){const el=$('#pHL');if(!el)return;const all=hlItems();
   ${cur.length?`<div class="hgrid">${cur.map(x=>tile(x)).join('')}</div>`:`<p class="empty" style="padding:6px 0 14px">${phl==='a'?'Chưa có video kiến tạo nào. Video bàn thắng có ghi người kiến tạo sẽ tự hiện ở đây.':phl==='g'?'Chưa có video bàn thắng nào. Tải video khi nhập bàn thắng của cầu thủ này.':'Chưa có pha nào.'}</p>`}`}
 function drawP(){if(!P)return;$('#pOvr').textContent=ovr(P);$('#pRad').innerHTML=radar(P.attrs);
   $('#pNm').textContent=P.name||'Cầu thủ mới';$('#pMeta').textContent=(P.num?'Số '+P.num+', ':'')+(POS[P.pos]||'')}
-async function savePlayer(){P.name=$('#pName').value.trim();P.num=$('#pNum').value.replace(/\D/g,'').slice(0,3);P.pos=$('#pPos').value;
+async function savePlayer(){ensureDet(P);P.name=$('#pName').value.trim();P.num=$('#pNum').value.replace(/\D/g,'').slice(0,3);P.pos=$('#pPos').value;
   if(!P.name)return $('#pErr').textContent='Nhập tên cầu thủ.';
   const isNew=!pById(P.id);try{await put('players',P);closeSheet();toast(isNew?'Đã thêm cầu thủ':'Đã lưu thẻ cầu thủ')}catch(e){}}
 
@@ -665,7 +691,8 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#pv').
 $('#shB').addEventListener('change',e=>{const t=e.target;if(F&&t.dataset.g!=null){const g=F.goals[+t.dataset.g];g[t.dataset.f]=t.value;if(t.dataset.f==='v')return;if(t.dataset.f==='s'&&((g.a&&g.a===g.s&&g.a!=='guest')||g.s==='og'))g.a='';drawF()}});
 $('#shB').addEventListener('input',e=>{const t=e.target;
   if(F&&t.dataset.f==='v'){F.goals[+t.dataset.g].v=t.value;return}
-  if(P&&t.dataset.k){P.attrs[t.dataset.k]=+t.value;$('#o-'+t.dataset.k).textContent=t.value;drawP()}
+  if(P&&t.dataset.d){const k=t.dataset.d,c=t.dataset.c;P.det[k]=+t.value;$('#o-'+k).textContent=t.value;P.attrs[c]=catVal(P.det,c);const cb=$('#c-'+c);cb.textContent=P.attrs[c];cb.className=vcls(P.attrs[c]);drawP()}
+  else if(P&&t.dataset.k){P.attrs[t.dataset.k]=+t.value;$('#o-'+t.dataset.k).textContent=t.value;drawP()}
   else if(P&&(t.id==='pName'||t.id==='pNum'||t.id==='pPos')){P.name=$('#pName').value.trim();P.num=$('#pNum').value.replace(/\D/g,'');P.pos=$('#pPos').value;drawP()}
   else if(t.id==='fCost'){const d=t.value.replace(/\D/g,'');t.value=d?nf.format(+d):'';if(F){F.cost=+d||0;drawF()}}});
 $('#shB').addEventListener('submit',e=>{e.preventDefault();const id=e.target.id;
