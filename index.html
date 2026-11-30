@@ -39,6 +39,7 @@ button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--flood);outline-offset:2px}
 html{height:100%;background:var(--bg)}body{min-height:100%}
+@media (display-mode:standalone){.app{min-height:calc(100vh + env(safe-area-inset-top))}}
 .app{max-width:560px;margin:0 auto;min-height:100vh;min-height:100dvh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .grass{background:repeating-linear-gradient(90deg,var(--pitch) 0 46px,var(--pitch2) 46px 92px);color:#fff}
 .top{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 16px 12px}
