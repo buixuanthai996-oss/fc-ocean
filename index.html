@@ -337,7 +337,7 @@ async function makeThumb(file){const url=URL.createObjectURL(file);try{
   await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=no;setTimeout(no,8000)});
   v.currentTime=Math.min(1,(v.duration||2)/3);await new Promise(ok=>{v.onseeked=ok;setTimeout(ok,3000)});
   return drawThumb(v,v.videoWidth,v.videoHeight)}catch(e){return ''}finally{URL.revokeObjectURL(url)}}
-let upBusy=0;
+let upBusy=0;const localBlobs={};
 const CH=8*1024*1024;
 async function driveUpload(file,folderId,title){if(!MC)throw{code:'no_api'};if(file.size>1024*1024*1024)throw{code:'too_big'};
   const kind=file.type.startsWith('image')?'image':'video';upBusy++;
@@ -351,7 +351,7 @@ async function driveUpload(file,folderId,title){if(!MC)throw{code:'no_api'};if(f
       const b64=await toB64(file.slice(off,end));let j;
       try{j=await api('chunk',{uploadUrl:s.uploadUrl,start:off,end:end-1,total,b64})}catch(e){await new Promise(r=>setTimeout(r,1500));j=await api('chunk',{uploadUrl:s.uploadUrl,start:off,end:end-1,total,b64})}
       if(j.done){id=j.id;break}off=end}
-    if(!id)throw{code:'no_id'};return{fid:id,url:`https://drive.google.com/file/d/${id}/view`,th,kind}}
+    if(!id)throw{code:'no_id'};try{localBlobs[id]=URL.createObjectURL(file)}catch(e){}return{fid:id,url:`https://drive.google.com/file/d/${id}/view`,th,kind}}
   finally{upBusy--;if(!upBusy)upNote('')}}
 const sortedM=()=>[...S.matches].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.ts||0)-(a.ts||0));
 const sortedP=()=>[...S.players].sort((a,b)=>(+a.num||999)-(+b.num||999)||a.name.localeCompare(b.name,'vi'));
@@ -477,10 +477,17 @@ async function saveHl(){const t=$('#hT').value.trim(),mid=$('#hM').value,e=$('#h
   catch(err){upErr(err);b.disabled=false;b.textContent='Tải lên Drive'}}
 
 function findSrc(src){return hlItems().find(o=>o.src===src)}
+
 function play(src){const o=findSrc(src);if(!o)return;$('#pvT').textContent=o.t;$('#pvS').textContent=o.s;
-  $('#pvM').innerHTML=`<div class="pvfr"><iframe src="https://drive.google.com/file/d/${encodeURIComponent(o.fid)}/preview" allow="autoplay; fullscreen" allowfullscreen title="${esc(o.t)}"></iframe></div>`;
-  $('#pvA').innerHTML=`<a class="drvlink dk" href="https://drive.google.com/file/d/${encodeURIComponent(o.fid)}/view" target="_blank" rel="noopener">Mở trên Google Drive</a>`+(canWrite?`<button class="btn danger" data-act="delMedia" data-src="${esc(src)}">Xoá ${o.kind==='image'?'ảnh':'video'} này</button>`:'');$('#pv').hidden=false}
-function pvClose(){$('#pvM').innerHTML='';$('#pv').hidden=true}
+  const id=encodeURIComponent(o.fid),direct=localBlobs[o.fid]||`https://drive.usercontent.google.com/download?id=${id}&export=download`;
+  const frame=`<div class="pvfr"><iframe src="https://drive.google.com/file/d/${id}/preview" allow="autoplay; fullscreen" allowfullscreen title="${esc(o.t)}"></iframe></div>`;
+  const poster=o.th&&/^data:image\//.test(o.th)?` poster="${esc(o.th)}"`:'';
+  $('#pvM').innerHTML=o.kind==='image'?`<img id="pvI" src="${esc(direct)}" alt="${esc(o.t)}">`:`<video id="pvV" controls autoplay playsinline preload="auto"${poster} src="${esc(direct)}"></video>`;
+  const el=$('#pvV')||$('#pvI');let ok=false;
+  const fb=()=>{if(ok||!el.isConnected)return;$('#pvM').innerHTML=frame};
+  if(el.tagName==='VIDEO'){el.onloadedmetadata=()=>{ok=true};el.onerror=fb;setTimeout(fb,12000)}else{el.onload=()=>{ok=true};el.onerror=fb}
+  $('#pvA').innerHTML=`<a class="drvlink dk" href="https://drive.google.com/file/d/${id}/view" target="_blank" rel="noopener">Mở trên Google Drive</a>`+(canWrite?`<button class="btn danger" data-act="delMedia" data-src="${esc(src)}">Xoá ${o.kind==='image'?'ảnh':'video'} này</button>`:'');$('#pv').hidden=false}
+function pvClose(){const v=$('#pvV');if(v){v.pause();v.removeAttribute('src');v.load()}$('#pvM').innerHTML='';$('#pv').hidden=true}
 async function delMedia(src){const o=findSrc(src);if(!o)return;
   try{if(src.startsWith('h:'))await del('highlights',src.slice(2));
     else{const[,mid,gi]=src.split(':');const x=JSON.parse(JSON.stringify(S.matches.find(m=>m.id===mid)));const g=x.goals[+gi];['fid','url','th','kind'].forEach(k=>delete g[k]);await put('matches',x)}
