@@ -223,6 +223,10 @@ a.drive{width:100%;text-decoration:none;margin:8px 0 4px}
 .stars{display:flex;gap:6px}
 .stars button{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font:700 17px/1 var(--disp);color:var(--mut)}
 .stars button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.tline{display:flex;align-items:center;gap:8px;margin-top:3px}
+.tks{color:var(--flood);font-size:13px;letter-spacing:1px;line-height:1}.tks em{font-style:normal;color:var(--line)}
+.fm{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--mut)}
+.fm b{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--ink);color:var(--bg);font:800 12px/1 var(--disp)}
 .paid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
 .paid .z{color:var(--mut)}
 .note{margin:12px 16px 0;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:13.5px;color:var(--mut)}
@@ -471,7 +475,7 @@ function vMatches(){$('#band').innerHTML='';
 
 function vPlayers(){$('#band').innerHTML='';const st=stats();
   $('#main').innerHTML=`${modeNote()}<section class="sec"><div class="sec-h"><h2>Cầu thủ <small style="font:500 15px var(--body);color:var(--mut)">${S.players.length} người</small></h2>${canWrite?'<button class="btn pri" data-act="newPlayer">Thêm cầu thủ</button>':''}</div>
-  ${S.players.length?sortedP().map(p=>{const s=st[p.id];return `<button class="pl" data-act="openPlayer" data-id="${esc(p.id)}"><span class="jer">${esc(p.num||'–')}</span><span><strong>${esc(p.name)}</strong><small>${POS[p.pos]||'Chưa rõ vị trí'}, ${s.apps} trận, ${s.g} bàn, ${s.a} kiến tạo</small></span><span class="ov-n">${ovr(p)}<small>chỉ số</small></span></button>`}).join(''):'<p class="empty">Đội chưa có ai. Thêm cầu thủ để bắt đầu.</p>'}</section>`}
+  ${S.players.length?sortedP().map(p=>{const s=st[p.id];return `<button class="pl" data-act="openPlayer" data-id="${esc(p.id)}"><span class="jer">${esc(p.num||'–')}</span><span><strong>${esc(p.name)}</strong><small>${POS[p.pos]||'Chưa rõ vị trí'}, ${s.apps} trận, ${s.g} bàn, ${s.a} kiến tạo</small><span class="tline">${techMini(p)}</span></span><span class="ov-n">${ovr(p)}<small>chỉ số</small></span></button>`}).join(''):'<p class="empty">Đội chưa có ai. Thêm cầu thủ để bắt đầu.</p>'}</section>`}
 
 function vFund(){
   const dv=Object.values(debts()),owe=dv.reduce((s,x)=>s+x.owe,0),got=dv.reduce((s,x)=>s+x.paid,0);
@@ -621,6 +625,7 @@ function openPlayer(id){const p=id&&pById(id);
   <h3>Chỉ số chi tiết (1–99)</h3><p class="gd" style="margin:-4px 0 10px">Mỗi chỉ số tổng tự tính từ các chỉ số con theo tỉ trọng giống FIFA. Bấm vào từng nhóm để chỉnh.</p>${LEGEND}${ATTR.map(([c,t])=>`<details class="dg"><summary><span>${t}</span><b id="c-${c}" class="${vcls(P.attrs[c])}">${P.attrs[c]}</b></summary>${DET[c].map(([k,n,w])=>`<label class="sl"><span>${n}<small>${w}%</small></span><input type="range" min="1" max="99" data-d="${k}" data-c="${c}" value="${+P.det[k]}"><output id="o-${k}" class="${vcls(+P.det[k])}">${+P.det[k]}</output></label>`).join('')}</details>`).join('')}
   <p class="err" id="pErr"></p><div class="actions">${p?'<button type="button" class="btn danger" data-act="delPlayer">Xoá cầu thủ</button>':''}<button class="btn pri" type="submit">${p?'Lưu thay đổi':'Thêm vào đội'}</button></div></form>`:''}`);if(p){phl='g';drawPHL(p.id)}}
 const TECH=[['skill','Kỹ thuật'],['lf','Chân trái'],['rf','Chân phải']];
+function techMini(p){const s=Math.min(5,Math.max(1,+p.skill||3));return `<span class="tks" aria-label="Kỹ thuật ${s} sao">${'★'.repeat(s)}<em>${'★'.repeat(5-s)}</em></span><span class="fm"><b>${+p.lf||3}</b>Trái</span><span class="fm"><b>${+p.rf||3}</b>Phải</span>`}
 function techHtml(P){const s=+P.skill||3;return `<span class="tk" aria-label="Kỹ thuật ${s} sao">${'★'.repeat(s)}<em>${'★'.repeat(5-s)}</em></span><span class="ft" title="Chân trái"><b>${+P.lf||3}</b>Trái</span><span class="ft" title="Chân phải"><b>${+P.rf||3}</b>Phải</span>`}
 function starRows(P){return TECH.map(([k,t])=>`<div class="strow"><span>${t}</span><div class="stars" role="radiogroup" aria-label="${t}">${[1,2,3,4,5].map(v=>`<button type="button" role="radio" aria-checked="${+P[k]===v}" aria-label="${t} ${v}" class="${v<=+P[k]?'on':''}" data-act="star" data-f="${k}" data-v="${v}">${k==='skill'?'★':v}</button>`).join('')}</div></div>`).join('')}
 function detailView(P){return `<h3>Chỉ số chi tiết</h3>${LEGEND}<div class="dv">${ATTR.map(([c,t])=>`<div class="dvg"><div class="dvh"><span>${t}</span><b class="${vcls(P.attrs[c])}">${P.attrs[c]}</b></div>${DET[c].map(([k,n])=>`<div class="dvr"><span>${n}</span><b class="${vcls(+P.det[k])}">${+P.det[k]}</b></div>`).join('')}</div>`).join('')}</div>`}
