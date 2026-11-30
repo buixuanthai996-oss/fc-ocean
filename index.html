@@ -450,15 +450,18 @@ function hlItems(){const it=[];
   for(const h of S.highlights){if(!h.fid)continue;const x=h.mid&&S.matches.find(m=>m.id===h.mid);
     it.push({k:'hl',pid:h.pid||'',id:h.id,fid:h.fid,url:h.url,th:h.th,kind:h.kind||'video',src:'h:'+h.id,mid:h.mid,t:h.title||'Highlight',s:[h.pid?pName(h.pid):'',x?'Gặp '+x.opp:'',fmtD(h.date)].filter(Boolean).join(', '),d:h.date||'',ts:h.ts||0})}
   return it.sort((a,b)=>(b.d||'').localeCompare(a.d||'')||b.ts-a.ts)}
-function tile(x,small){const tag=`<span class="tag ${x.k}">${x.k==='goal'?'Bàn thắng':x.kind==='image'?'Ảnh':'Highlight'}</span>`;
+function tile(x,small){const tag=`<span class="tag ${x.k}">${x.tagT||(x.k==='goal'?'Bàn thắng':x.kind==='image'?'Ảnh':'Highlight')}</span>`;
   const th=x.th&&/^data:image\//.test(x.th)?`<img src="${esc(x.th)}" alt="" loading="lazy">`:'';
   return `<button class="hc" data-act="play" data-src="${esc(x.src)}"><span class="th${th?'':' grass'}">${th}${x.kind==='image'?'':`<span class="pl0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>`}${small?'':tag}</span>${small?'':`<strong>${esc(x.t)}</strong><small>${esc(x.s)}</small>`}</button>`}
-function vHl(){const all=hlItems(),ng=all.filter(x=>x.k==='goal').length,nh=all.length-ng;
-  const list=all.filter(x=>(hlf==='all'||x.k===hlf)&&(!hlp||x.sc===hlp||x.as===hlp||x.pid===hlp));
-  $('#band').innerHTML=`<section class="bal hlb"><span>Kho video của đội, lưu trên Google Drive</span><b>Highlight</b><div class="bal-r"><span><em>${nh}</em> pha highlight</span><span><em>${ng}</em> video bàn thắng</span></div>
+const asItem=x=>({...x,s:String(x.s).replace(/, kiến tạo .*$/,''),tagT:'Kiến tạo',t:'Kiến tạo của '+pName(x.as)+(x.sc&&x.sc!=='og'?' cho '+(x.sc==='guest'?'ngoại binh':pName(x.sc)):'')});
+function vHl(){const all=hlItems(),ng=all.filter(x=>x.k==='goal').length,nh=all.length-ng,na=all.filter(x=>x.k==='goal'&&x.as).length;
+  const list=hlf==='as'?all.filter(x=>x.k==='goal'&&x.as&&(!hlp||x.as===hlp)).map(asItem)
+    :hlf==='goal'?all.filter(x=>x.k==='goal'&&(!hlp||x.sc===hlp))
+    :all.filter(x=>(hlf==='all'||x.k===hlf)&&(!hlp||x.sc===hlp||x.as===hlp||x.pid===hlp));
+  $('#band').innerHTML=`<section class="bal hlb"><span>Kho video của đội, lưu trên Google Drive</span><b>Highlight</b><div class="bal-r"><span><em>${nh}</em> pha highlight</span><span><em>${ng}</em> bàn thắng</span><span><em>${na}</em> kiến tạo</span></div>
   ${canWrite&&MC?'<div class="btns"><button class="btn flood" data-act="newHl">Tải highlight lên</button></div>':''}</section>`;
-  $('#main').innerHTML=`${modeNote()}${driveNote()}<section class="sec"><label class="f hlsel">Cầu thủ<select id="hlP"><option value="">Cả đội</option>${sortedP().map(p=>`<option value="${esc(p.id)}"${p.id===hlp?' selected':''}>${esc(p.name)}</option>`).join('')}</select></label>${hlp?`<button class="link" data-act="openPlayer" data-id="${esc(hlp)}">Xem highlight riêng của ${esc(pName(hlp))} (bàn thắng, kiến tạo)</button>`:''}<div class="seg2" role="tablist">${[['all','Tất cả'],['hl','Pha highlight'],['goal','Bàn thắng']].map(([k,t])=>`<button role="tab" data-act="hlf" data-k="${k}" aria-selected="${k===hlf}">${t}</button>`).join('')}</div>
-  ${list.length?`<div class="hgrid">${list.map(x=>tile(x)).join('')}</div>`:`<p class="empty">${hlf==='goal'?'Chưa có video bàn thắng. Khi nhập trận, bấm “Tải video bàn…” ngay dưới bàn thắng đó.':'Chưa có video nào. Bấm “Tải highlight lên” để lưu pha cứu thua, đi bóng, ăn mừng…'}</p>`}
+  $('#main').innerHTML=`${modeNote()}${driveNote()}<section class="sec"><label class="f hlsel">Cầu thủ<select id="hlP"><option value="">Cả đội</option>${sortedP().map(p=>`<option value="${esc(p.id)}"${p.id===hlp?' selected':''}>${esc(p.name)}</option>`).join('')}</select></label>${hlp?`<button class="link" data-act="openPlayer" data-id="${esc(hlp)}">Xem highlight riêng của ${esc(pName(hlp))} (bàn thắng, kiến tạo)</button>`:''}<div class="seg2" role="tablist">${[['all','Tất cả'],['goal','Bàn thắng'],['as','Kiến tạo'],['hl','Pha highlight']].map(([k,t])=>`<button role="tab" data-act="hlf" data-k="${k}" aria-selected="${k===hlf}">${t}</button>`).join('')}</div>
+  ${list.length?`<div class="hgrid">${list.map(x=>tile(x)).join('')}</div>`:`<p class="empty">${hlf==='as'?'Chưa có video kiến tạo. Khi nhập bàn thắng, chọn người kiến tạo rồi tải video ở bàn đó.':hlf==='goal'?'Chưa có video bàn thắng. Khi nhập trận, bấm “Tải video bàn…” ngay dưới bàn thắng đó.':'Chưa có video nào. Bấm “Tải highlight lên” để lưu pha cứu thua, đi bóng, ăn mừng…'}</p>`}
   ${S.meta.driveRootUrl&&safeUrl(S.meta.driveRootUrl)?`<a class="drvlink dk" href="${esc(S.meta.driveRootUrl)}" target="_blank" rel="noopener">Mở toàn bộ thư mục video trên Google Drive</a>`:''}</section>`}
 function driveNote(){return ''}
 
@@ -578,7 +581,7 @@ function openPlayer(id){const p=id&&pById(id);
   <h3>Chỉ số (1–99)</h3>${ATTR.map(([k,t])=>`<label class="sl"><span>${t}</span><input type="range" min="1" max="99" data-k="${k}" value="${+P.attrs[k]}"><output id="o-${k}">${+P.attrs[k]}</output></label>`).join('')}
   <p class="err" id="pErr"></p><div class="actions">${p?'<button type="button" class="btn danger" data-act="delPlayer">Xoá cầu thủ</button>':''}<button class="btn pri" type="submit">${p?'Lưu thay đổi':'Thêm vào đội'}</button></div></form>`:''}`);if(p){phl='g';drawPHL(p.id)}}
 function drawPHL(pid){const el=$('#pHL');if(!el)return;const all=hlItems();
-  const G=all.filter(x=>x.k==='goal'&&x.sc===pid),A=all.filter(x=>x.k==='goal'&&x.as===pid).map(x=>({...x,t:!x.sc?'Kiến tạo':'Kiến tạo cho '+(x.sc==='og'?'pha phản lưới':x.sc==='guest'?'ngoại binh':pName(x.sc))})),O=all.filter(x=>x.k==='hl'&&x.pid===pid);
+  const G=all.filter(x=>x.k==='goal'&&x.sc===pid),A=all.filter(x=>x.k==='goal'&&x.as===pid).map(x=>({...x,tagT:'Kiến tạo',t:!x.sc?'Kiến tạo':'Kiến tạo cho '+(x.sc==='og'?'pha phản lưới':x.sc==='guest'?'ngoại binh':pName(x.sc))})),O=all.filter(x=>x.k==='hl'&&x.pid===pid);
   const tabs=[['g','Bàn thắng',G],['a','Kiến tạo',A]];if(O.length)tabs.push(['o','Pha khác',O]);if(!tabs.some(t=>t[0]===phl))phl='g';
   const cur=tabs.find(t=>t[0]===phl)[2];
   el.innerHTML=`<h3>Highlight của ${esc(pName(pid))}</h3><div class="seg2" role="tablist">${tabs.map(([k,t,l])=>`<button role="tab" data-act="phl" data-k="${k}" data-p="${esc(pid)}" aria-selected="${k===phl}">${t} (${l.length})</button>`).join('')}</div>
