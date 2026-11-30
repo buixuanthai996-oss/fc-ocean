@@ -339,7 +339,7 @@ const catVal=(det,c)=>Math.round(DET[c].reduce((s,[k,,w])=>s+(+det[k]||50)*w,0)/
 function ensureDet(P){P.attrs=P.attrs||{};if(!P.det){P.det={};for(const[c]of ATTR)for(const[k]of DET[c])P.det[k]=+P.attrs[c]||60}for(const[c]of ATTR){for(const[k]of DET[c])if(P.det[k]==null)P.det[k]=+P.attrs[c]||60;P.attrs[c]=catVal(P.det,c)}}
 const vcls=v=>'pill c'+(v>=90?6:v>=80?5:v>=70?4:v>=60?3:v>=50?2:1);
 const LEGEND=`<div class="legend" aria-label="Thang màu chỉ số">${[[6,'90+'],[5,'80–89'],[4,'70–79'],[3,'60–69'],[2,'50–59'],[1,'dưới 50']].map(([c,t])=>`<span class="pill c${c}">${t}</span>`).join('')}</div>`;
-const POS={GK:'Thủ môn',HV:'Hậu vệ',TV:'Tiền vệ',TD:'Tiền đạo'};
+const POS={GK:'Thủ môn',HV:'Trung vệ',TV:'Tiền vệ',CA:'Cánh',TD:'Tiền đạo'};
 const RES={W:'Thắng',D:'Hoà',L:'Thua'},RES1={W:'T',D:'H',L:'B'};
 const BOARDS={g:['Phá lưới','Vua phá lưới','bàn thắng',s=>s.g],a:['Kiến tạo','Vua kiến tạo','kiến tạo',s=>s.a],ga:['Bàn + kiến tạo','Đóng góp nhiều nhất','bàn + kiến tạo',s=>s.g+s.a],apps:['Ra sân','Chăm ra sân nhất','trận đã đá',s=>s.apps]};
 const S={players:[],matches:[],fund:[],highlights:[],meta:{name:'FC.OCEAN'}};
