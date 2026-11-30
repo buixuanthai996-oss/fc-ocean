@@ -212,6 +212,14 @@ a.drive{width:100%;text-decoration:none;margin:8px 0 4px}
 .dvh b{font:800 26px/1 var(--disp)}
 .dvr{display:flex;justify-content:space-between;font-size:13.5px;padding:2px 0}
 .dvr b{font:700 16px/1.3 var(--disp)}
+.tech{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.tk{color:var(--flood);font-size:17px;letter-spacing:1px;line-height:1}.tk em{font-style:normal;color:rgba(255,255,255,.25)}
+.ft{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:rgba(255,255,255,.8);background:rgba(255,255,255,.1);border-radius:999px;padding:3px 9px 3px 4px}
+.ft b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#fff;color:#151515;font:800 13px/1 var(--disp)}
+.strow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;font-size:14px;font-weight:500}
+.stars{display:flex;gap:6px}
+.stars button{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font:700 17px/1 var(--disp);color:var(--mut)}
+.stars button.on{background:var(--brand);border-color:var(--brand);color:#fff}
 .paid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
 .paid .z{color:var(--mut)}
 .note{margin:12px 16px 0;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:13.5px;color:var(--mut)}
@@ -599,14 +607,18 @@ function radar(a){const cx=170,cy=150,R=92,n=ATTR.length;const pt=(i,r)=>{const 
   ${ATTR.map(([k],i)=>{const[x,y]=pt(i,R*(+a[k]||50)/99);return `<circle cx="${x}" cy="${y}" r="4" fill="#ff4a52" stroke="#151515" stroke-width="2"/>`}).join('')}${lab}</svg>`}
 function openPlayer(id){const p=id&&pById(id);
   P=p?JSON.parse(JSON.stringify(p)):{id:uid(),name:'',num:'',pos:'TV',attrs:Object.fromEntries(ATTR.map(([k])=>[k,60]))};
-  P.attrs=P.attrs||{};ATTR.forEach(([k])=>{if(P.attrs[k]==null)P.attrs[k]=60});ensureDet(P);
+  P.attrs=P.attrs||{};ATTR.forEach(([k])=>{if(P.attrs[k]==null)P.attrs[k]=60});ensureDet(P);['skill','lf','rf'].forEach(k=>{P[k]=Math.min(5,Math.max(1,+P[k]||3))});
   const s=p?stats()[p.id]:{apps:0,g:0,a:0,w:0};
-  sheet(p?'Thẻ cầu thủ':'Thêm cầu thủ',`<div class="pc grass"><div class="pc-top"><div class="ovr"><b id="pOvr">${ovr(P)}</b><span>Chỉ số tổng</span></div><div class="pc-id"><span class="meta" id="pMeta">${P.num?'Số '+esc(P.num)+', ':''}${POS[P.pos]||''}</span><strong id="pNm">${esc(P.name||'Cầu thủ mới')}</strong></div></div><div class="radar" id="pRad">${radar(P.attrs)}</div></div>
+  sheet(p?'Thẻ cầu thủ':'Thêm cầu thủ',`<div class="pc grass"><div class="pc-top"><div class="ovr"><b id="pOvr">${ovr(P)}</b><span>Chỉ số tổng</span></div><div class="pc-id"><span class="meta" id="pMeta">${P.num?'Số '+esc(P.num)+', ':''}${POS[P.pos]||''}</span><strong id="pNm">${esc(P.name||'Cầu thủ mới')}</strong><div class="tech" id="pTech">${techHtml(P)}</div></div></div><div class="radar" id="pRad">${radar(P.attrs)}</div></div>
   ${p?`<div class="kp"><div><b>${s.apps}</b><span>Trận</span></div><div><b>${s.g}</b><span>Bàn</span></div><div><b>${s.a}</b><span>Kiến tạo</span></div><div><b>${s.apps?Math.round(s.w/s.apps*100):0}%</b><span>Thắng</span></div></div>${canWrite?'':detailView(P)}<section id="pHL"></section>`:''}
   ${canWrite?`<form id="pf" novalidate><div class="row2" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)"><label class="f">Tên cầu thủ<input id="pName" value="${esc(P.name)}" placeholder="Ví dụ: Minh Quân" autocomplete="off"></label><label class="f">Số áo<input id="pNum" inputmode="numeric" value="${esc(P.num)}" placeholder="10"></label></div>
   <label class="f">Vị trí<select id="pPos">${Object.entries(POS).map(([k,v])=>`<option value="${k}"${k===P.pos?' selected':''}>${v}</option>`).join('')}</select></label>
+  <h3>Kỹ thuật và thuận chân</h3><div id="pStars">${starRows(P)}</div>
   <h3>Chỉ số chi tiết (1–99)</h3><p class="gd" style="margin:-4px 0 10px">Mỗi chỉ số tổng tự tính từ các chỉ số con theo tỉ trọng giống FIFA. Bấm vào từng nhóm để chỉnh.</p>${ATTR.map(([c,t])=>`<details class="dg"><summary><span>${t}</span><b id="c-${c}" class="${vcls(P.attrs[c])}">${P.attrs[c]}</b></summary>${DET[c].map(([k,n,w])=>`<label class="sl"><span>${n}<small>${w}%</small></span><input type="range" min="1" max="99" data-d="${k}" data-c="${c}" value="${+P.det[k]}"><output id="o-${k}">${+P.det[k]}</output></label>`).join('')}</details>`).join('')}
   <p class="err" id="pErr"></p><div class="actions">${p?'<button type="button" class="btn danger" data-act="delPlayer">Xoá cầu thủ</button>':''}<button class="btn pri" type="submit">${p?'Lưu thay đổi':'Thêm vào đội'}</button></div></form>`:''}`);if(p){phl='g';drawPHL(p.id)}}
+const TECH=[['skill','Kỹ thuật'],['lf','Chân trái'],['rf','Chân phải']];
+function techHtml(P){const s=+P.skill||3;return `<span class="tk" aria-label="Kỹ thuật ${s} sao">${'★'.repeat(s)}<em>${'★'.repeat(5-s)}</em></span><span class="ft" title="Chân trái"><b>${+P.lf||3}</b>Trái</span><span class="ft" title="Chân phải"><b>${+P.rf||3}</b>Phải</span>`}
+function starRows(P){return TECH.map(([k,t])=>`<div class="strow"><span>${t}</span><div class="stars" role="radiogroup" aria-label="${t}">${[1,2,3,4,5].map(v=>`<button type="button" role="radio" aria-checked="${+P[k]===v}" aria-label="${t} ${v}" class="${v<=+P[k]?'on':''}" data-act="star" data-f="${k}" data-v="${v}">${k==='skill'?'★':v}</button>`).join('')}</div></div>`).join('')}
 function detailView(P){return `<h3>Chỉ số chi tiết</h3><div class="dv">${ATTR.map(([c,t])=>`<div class="dvg"><div class="dvh"><span>${t}</span><b class="${vcls(P.attrs[c])}">${P.attrs[c]}</b></div>${DET[c].map(([k,n])=>`<div class="dvr"><span>${n}</span><b class="${vcls(+P.det[k])}">${+P.det[k]}</b></div>`).join('')}</div>`).join('')}</div>`}
 function drawPHL(pid){const el=$('#pHL');if(!el)return;const all=hlItems();
   const G=all.filter(x=>x.k==='goal'&&x.sc===pid),A=all.filter(x=>x.k==='goal'&&x.as===pid).map(x=>({...x,tagT:'Kiến tạo',t:!x.sc?'Kiến tạo':'Kiến tạo cho '+(x.sc==='og'?'pha phản lưới':x.sc==='guest'?'ngoại binh':pName(x.sc))})),O=all.filter(x=>x.k==='hl'&&x.pid===pid);
@@ -614,7 +626,7 @@ function drawPHL(pid){const el=$('#pHL');if(!el)return;const all=hlItems();
   const cur=tabs.find(t=>t[0]===phl)[2];
   el.innerHTML=`<h3>Highlight của ${esc(pName(pid))}</h3><div class="seg2" role="tablist">${tabs.map(([k,t,l])=>`<button role="tab" data-act="phl" data-k="${k}" data-p="${esc(pid)}" aria-selected="${k===phl}">${t} (${l.length})</button>`).join('')}</div>
   ${cur.length?`<div class="hgrid">${cur.map(x=>tile(x)).join('')}</div>`:`<p class="empty" style="padding:6px 0 14px">${phl==='a'?'Chưa có video kiến tạo nào. Video bàn thắng có ghi người kiến tạo sẽ tự hiện ở đây.':phl==='g'?'Chưa có video bàn thắng nào. Tải video khi nhập bàn thắng của cầu thủ này.':'Chưa có pha nào.'}</p>`}`}
-function drawP(){if(!P)return;$('#pOvr').textContent=ovr(P);$('#pRad').innerHTML=radar(P.attrs);
+function drawP(){if(!P)return;if($('#pTech'))$('#pTech').innerHTML=techHtml(P);$('#pOvr').textContent=ovr(P);$('#pRad').innerHTML=radar(P.attrs);
   $('#pNm').textContent=P.name||'Cầu thủ mới';$('#pMeta').textContent=(P.num?'Số '+P.num+', ':'')+(POS[P.pos]||'')}
 async function savePlayer(){ensureDet(P);P.name=$('#pName').value.trim();P.num=$('#pNum').value.replace(/\D/g,'').slice(0,3);P.pos=$('#pPos').value;
   if(!P.name)return $('#pErr').textContent='Nhập tên cầu thủ.';
@@ -662,6 +674,7 @@ const A={
   rmGV:b=>{const g=F.goals[+b.dataset.i];['fid','url','th','kind'].forEach(k=>delete g[k]);drawF()},
   lock:()=>{PIN='';canWrite=false;try{localStorage.removeItem('fc-pin')}catch(e){}closeSheet();render();toast('Đã thoát chế độ quản lý')},
   unlock:async b=>{const v=$('#sPin').value.trim();if(!v)return;b.disabled=true;const old=PIN;PIN=v;try{await api('check');try{localStorage.setItem('fc-pin',v)}catch(e){}canWrite=true;closeSheet();render();toast('Đã mở chế độ quản lý')}catch(e){PIN=old;$('#pinE').textContent=e&&e.code==='pin'?'Mã không đúng.':'Chưa kiểm tra được, thử lại.';b.disabled=false}},
+  star:b=>{if(!P)return;P[b.dataset.f]=+b.dataset.v;$('#pStars').innerHTML=starRows(P);drawP()},
   phl:b=>{phl=b.dataset.k;drawPHL(b.dataset.p)},
   newHl:openHl,hlf:b=>{hlf=b.dataset.k;render()},delHl:b=>arm(b,async()=>{try{await del('highlights',b.dataset.id);toast('Đã xoá highlight')}catch(e){}}),
   openPay:b=>openPay(b.dataset.id),openDebt:b=>openDebt(b.dataset.id),
