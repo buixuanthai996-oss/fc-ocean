@@ -192,6 +192,8 @@ a.drive{width:100%;text-decoration:none;margin:8px 0 4px}
 .gthumb img{width:100%;height:100%;object-fit:cover}
 .pvfr iframe{display:block;width:100%;height:min(70dvh,620px);border:0;border-radius:14px;background:#000}
 .pinrow{display:flex;gap:8px}.pinrow input{flex:1;min-height:46px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-size:16px}
+.hlsel{max-width:320px}
+.hgrid{align-items:start}button.hc{margin:0;font:inherit;color:inherit}
 .paid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
 .paid .z{color:var(--mut)}
 .note{margin:12px 16px 0;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:13.5px;color:var(--mut)}
@@ -298,7 +300,7 @@ const POS={GK:'Thủ môn',HV:'Hậu vệ',TV:'Tiền vệ',TD:'Tiền đạo'};
 const RES={W:'Thắng',D:'Hoà',L:'Thua'},RES1={W:'T',D:'H',L:'B'};
 const BOARDS={g:['Phá lưới','Vua phá lưới','bàn thắng',s=>s.g],a:['Kiến tạo','Vua kiến tạo','kiến tạo',s=>s.a],ga:['Bàn + kiến tạo','Đóng góp nhiều nhất','bàn + kiến tạo',s=>s.g+s.a],apps:['Ra sân','Chăm ra sân nhất','trận đã đá',s=>s.apps]};
 const S={players:[],matches:[],fund:[],highlights:[],meta:{name:'FC.OCEAN'}};
-let hlf='all',SD=null,db=null,canWrite=true,mode='loading',view='home',board='g',F=null,P=null,FT=null;
+let hlf='all',hlp='',phl='g',SD=null,db=null,canWrite=true,mode='loading',view='home',board='g',F=null,P=null,FT=null;
 const LS='so-tay-doi-bong-v1';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
@@ -444,18 +446,18 @@ function vFund(){
   ${noCost?`<p class="gd">${noCost} trận chưa ghi tiền. Mở trận ở mục Trận đấu để nhập tổng tiền.</p>`:''}</section>`}
 
 function hlItems(){const it=[];
-  for(const x of S.matches)(x.goals||[]).forEach((g,i)=>{if(g.fid)it.push({k:'goal',fid:g.fid,url:g.url,th:g.th,kind:g.kind||'video',src:'g:'+x.id+':'+i,mid:x.id,t:g.s==='og'?'Đối thủ phản lưới nhà':'Bàn thắng của '+pName(g.s),s:`Gặp ${x.opp}, ${fmtD(x.date)}${g.a?', kiến tạo '+pName(g.a):''}`,d:x.date,ts:(x.ts||0)+i})});
+  for(const x of S.matches)(x.goals||[]).forEach((g,i)=>{if(g.fid)it.push({k:'goal',sc:g.s,as:g.a||'',fid:g.fid,url:g.url,th:g.th,kind:g.kind||'video',src:'g:'+x.id+':'+i,mid:x.id,t:g.s==='og'?'Đối thủ phản lưới nhà':'Bàn thắng của '+pName(g.s),s:`Gặp ${x.opp}, ${fmtD(x.date)}${g.a?', kiến tạo '+pName(g.a):''}`,d:x.date,ts:(x.ts||0)+i})});
   for(const h of S.highlights){if(!h.fid)continue;const x=h.mid&&S.matches.find(m=>m.id===h.mid);
-    it.push({k:'hl',id:h.id,fid:h.fid,url:h.url,th:h.th,kind:h.kind||'video',src:'h:'+h.id,mid:h.mid,t:h.title||'Highlight',s:[h.pid?pName(h.pid):'',x?'Gặp '+x.opp:'',fmtD(h.date)].filter(Boolean).join(', '),d:h.date||'',ts:h.ts||0})}
+    it.push({k:'hl',pid:h.pid||'',id:h.id,fid:h.fid,url:h.url,th:h.th,kind:h.kind||'video',src:'h:'+h.id,mid:h.mid,t:h.title||'Highlight',s:[h.pid?pName(h.pid):'',x?'Gặp '+x.opp:'',fmtD(h.date)].filter(Boolean).join(', '),d:h.date||'',ts:h.ts||0})}
   return it.sort((a,b)=>(b.d||'').localeCompare(a.d||'')||b.ts-a.ts)}
 function tile(x,small){const tag=`<span class="tag ${x.k}">${x.k==='goal'?'Bàn thắng':x.kind==='image'?'Ảnh':'Highlight'}</span>`;
   const th=x.th&&/^data:image\//.test(x.th)?`<img src="${esc(x.th)}" alt="" loading="lazy">`:'';
   return `<button class="hc" data-act="play" data-src="${esc(x.src)}"><span class="th${th?'':' grass'}">${th}${x.kind==='image'?'':`<span class="pl0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>`}${small?'':tag}</span>${small?'':`<strong>${esc(x.t)}</strong><small>${esc(x.s)}</small>`}</button>`}
 function vHl(){const all=hlItems(),ng=all.filter(x=>x.k==='goal').length,nh=all.length-ng;
-  const list=all.filter(x=>hlf==='all'||x.k===hlf);
+  const list=all.filter(x=>(hlf==='all'||x.k===hlf)&&(!hlp||x.sc===hlp||x.as===hlp||x.pid===hlp));
   $('#band').innerHTML=`<section class="bal hlb"><span>Kho video của đội, lưu trên Google Drive</span><b>Highlight</b><div class="bal-r"><span><em>${nh}</em> pha highlight</span><span><em>${ng}</em> video bàn thắng</span></div>
   ${canWrite&&MC?'<div class="btns"><button class="btn flood" data-act="newHl">Tải highlight lên</button></div>':''}</section>`;
-  $('#main').innerHTML=`${modeNote()}${driveNote()}<section class="sec"><div class="seg2" role="tablist">${[['all','Tất cả'],['hl','Pha highlight'],['goal','Bàn thắng']].map(([k,t])=>`<button role="tab" data-act="hlf" data-k="${k}" aria-selected="${k===hlf}">${t}</button>`).join('')}</div>
+  $('#main').innerHTML=`${modeNote()}${driveNote()}<section class="sec"><label class="f hlsel">Cầu thủ<select id="hlP"><option value="">Cả đội</option>${sortedP().map(p=>`<option value="${esc(p.id)}"${p.id===hlp?' selected':''}>${esc(p.name)}</option>`).join('')}</select></label>${hlp?`<button class="link" data-act="openPlayer" data-id="${esc(hlp)}">Xem highlight riêng của ${esc(pName(hlp))} (bàn thắng, kiến tạo)</button>`:''}<div class="seg2" role="tablist">${[['all','Tất cả'],['hl','Pha highlight'],['goal','Bàn thắng']].map(([k,t])=>`<button role="tab" data-act="hlf" data-k="${k}" aria-selected="${k===hlf}">${t}</button>`).join('')}</div>
   ${list.length?`<div class="hgrid">${list.map(x=>tile(x)).join('')}</div>`:`<p class="empty">${hlf==='goal'?'Chưa có video bàn thắng. Khi nhập trận, bấm “Tải video bàn…” ngay dưới bàn thắng đó.':'Chưa có video nào. Bấm “Tải highlight lên” để lưu pha cứu thua, đi bóng, ăn mừng…'}</p>`}
   ${S.meta.driveRootUrl&&safeUrl(S.meta.driveRootUrl)?`<a class="drvlink dk" href="${esc(S.meta.driveRootUrl)}" target="_blank" rel="noopener">Mở toàn bộ thư mục video trên Google Drive</a>`:''}</section>`}
 function driveNote(){return ''}
@@ -571,11 +573,17 @@ function openPlayer(id){const p=id&&pById(id);
   P.attrs=P.attrs||{};ATTR.forEach(([k])=>{if(P.attrs[k]==null)P.attrs[k]=60});
   const s=p?stats()[p.id]:{apps:0,g:0,a:0,w:0};
   sheet(p?'Thẻ cầu thủ':'Thêm cầu thủ',`<div class="pc grass"><div class="pc-top"><div class="ovr"><b id="pOvr">${ovr(P)}</b><span>Chỉ số tổng</span></div><div class="pc-id"><span class="meta" id="pMeta">${P.num?'Số '+esc(P.num)+', ':''}${POS[P.pos]||''}</span><strong id="pNm">${esc(P.name||'Cầu thủ mới')}</strong></div></div><div class="radar" id="pRad">${radar(P.attrs)}</div></div>
-  ${p?`<div class="kp"><div><b>${s.apps}</b><span>Trận</span></div><div><b>${s.g}</b><span>Bàn</span></div><div><b>${s.a}</b><span>Kiến tạo</span></div><div><b>${s.apps?Math.round(s.w/s.apps*100):0}%</b><span>Thắng</span></div></div>`:''}
+  ${p?`<div class="kp"><div><b>${s.apps}</b><span>Trận</span></div><div><b>${s.g}</b><span>Bàn</span></div><div><b>${s.a}</b><span>Kiến tạo</span></div><div><b>${s.apps?Math.round(s.w/s.apps*100):0}%</b><span>Thắng</span></div></div><section id="pHL"></section>`:''}
   ${canWrite?`<form id="pf" novalidate><div class="row2" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)"><label class="f">Tên cầu thủ<input id="pName" value="${esc(P.name)}" placeholder="Ví dụ: Minh Quân" autocomplete="off"></label><label class="f">Số áo<input id="pNum" inputmode="numeric" value="${esc(P.num)}" placeholder="10"></label></div>
   <label class="f">Vị trí<select id="pPos">${Object.entries(POS).map(([k,v])=>`<option value="${k}"${k===P.pos?' selected':''}>${v}</option>`).join('')}</select></label>
   <h3>Chỉ số (1–99)</h3>${ATTR.map(([k,t])=>`<label class="sl"><span>${t}</span><input type="range" min="1" max="99" data-k="${k}" value="${+P.attrs[k]}"><output id="o-${k}">${+P.attrs[k]}</output></label>`).join('')}
-  <p class="err" id="pErr"></p><div class="actions">${p?'<button type="button" class="btn danger" data-act="delPlayer">Xoá cầu thủ</button>':''}<button class="btn pri" type="submit">${p?'Lưu thay đổi':'Thêm vào đội'}</button></div></form>`:''}`)}
+  <p class="err" id="pErr"></p><div class="actions">${p?'<button type="button" class="btn danger" data-act="delPlayer">Xoá cầu thủ</button>':''}<button class="btn pri" type="submit">${p?'Lưu thay đổi':'Thêm vào đội'}</button></div></form>`:''}`);if(p){phl='g';drawPHL(p.id)}}
+function drawPHL(pid){const el=$('#pHL');if(!el)return;const all=hlItems();
+  const G=all.filter(x=>x.k==='goal'&&x.sc===pid),A=all.filter(x=>x.k==='goal'&&x.as===pid).map(x=>({...x,t:'Kiến tạo cho '+(x.sc==='og'?'pha phản lưới':pName(x.sc))})),O=all.filter(x=>x.k==='hl'&&x.pid===pid);
+  const tabs=[['g','Bàn thắng',G],['a','Kiến tạo',A]];if(O.length)tabs.push(['o','Pha khác',O]);if(!tabs.some(t=>t[0]===phl))phl='g';
+  const cur=tabs.find(t=>t[0]===phl)[2];
+  el.innerHTML=`<h3>Highlight của ${esc(pName(pid))}</h3><div class="seg2" role="tablist">${tabs.map(([k,t,l])=>`<button role="tab" data-act="phl" data-k="${k}" data-p="${esc(pid)}" aria-selected="${k===phl}">${t} (${l.length})</button>`).join('')}</div>
+  ${cur.length?`<div class="hgrid">${cur.map(x=>tile(x)).join('')}</div>`:`<p class="empty" style="padding:6px 0 14px">${phl==='a'?'Chưa có video kiến tạo nào. Video bàn thắng có ghi người kiến tạo sẽ tự hiện ở đây.':phl==='g'?'Chưa có video bàn thắng nào. Tải video khi nhập bàn thắng của cầu thủ này.':'Chưa có pha nào.'}</p>`}`}
 function drawP(){if(!P)return;$('#pOvr').textContent=ovr(P);$('#pRad').innerHTML=radar(P.attrs);
   $('#pNm').textContent=P.name||'Cầu thủ mới';$('#pMeta').textContent=(P.num?'Số '+P.num+', ':'')+(POS[P.pos]||'')}
 async function savePlayer(){P.name=$('#pName').value.trim();P.num=$('#pNum').value.replace(/\D/g,'').slice(0,3);P.pos=$('#pPos').value;
@@ -624,6 +632,7 @@ const A={
   rmGV:b=>{const g=F.goals[+b.dataset.i];['fid','url','th','kind'].forEach(k=>delete g[k]);drawF()},
   lock:()=>{PIN='';canWrite=false;try{localStorage.removeItem('fc-pin')}catch(e){}closeSheet();render();toast('Đã thoát chế độ quản lý')},
   unlock:async b=>{const v=$('#sPin').value.trim();if(!v)return;b.disabled=true;const old=PIN;PIN=v;try{await api('check');try{localStorage.setItem('fc-pin',v)}catch(e){}canWrite=true;closeSheet();render();toast('Đã mở chế độ quản lý')}catch(e){PIN=old;$('#pinE').textContent=e&&e.code==='pin'?'Mã không đúng.':'Chưa kiểm tra được, thử lại.';b.disabled=false}},
+  phl:b=>{phl=b.dataset.k;drawPHL(b.dataset.p)},
   newHl:openHl,hlf:b=>{hlf=b.dataset.k;render()},delHl:b=>arm(b,async()=>{try{await del('highlights',b.dataset.id);toast('Đã xoá highlight')}catch(e){}}),
   openPay:b=>openPay(b.dataset.id),openDebt:b=>openDebt(b.dataset.id),
   togPay:b=>{const x=S.matches.find(m=>m.id===b.dataset.m);const on=!(x.paid||[]).includes(b.dataset.p);run(()=>setPaid(b.dataset.m,[b.dataset.p],on),on?'Đã ghi nhận đóng tiền':'Đã chuyển về chưa đóng')},
@@ -639,7 +648,7 @@ const A={
   clearSample:b=>arm(b,async()=>{try{for(const c of ['players','matches','fund','highlights'])for(const x of S[c].filter(x=>x.sample))await del(c,x.id);closeSheet();toast('Đã xoá dữ liệu mẫu')}catch(e){}})
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=A[b.dataset.act];if(f){e.preventDefault();f(b,e)}});
-document.addEventListener('change',async e=>{const t=e.target;if(t.type!=='file')return;const fs=[...(t.files||[])];if(!fs.length)return;
+document.addEventListener('change',async e=>{const t=e.target;if(t.id==='hlP'){hlp=t.value;render();return}if(t.type!=='file')return;const fs=[...(t.files||[])];if(!fs.length)return;
   if(t.dataset.mup!=null){t.value='';await upMatch(t.dataset.mup,fs)}
   else if(t.dataset.gup!=null){const i=+t.dataset.gup;t.value='';if(!F)return;const g=F.goals[i];if(!g)return;F.opp=$('#fOpp').value.trim();F.date=$('#fDate').value||F.date;
     if(!F.opp){$('#fErr').textContent='Nhập tên đối thủ trước, để app đặt tên thư mục trận trên Drive.';$('#fOpp').focus();return}$('#fErr').textContent='';g.busy=1;drawF();
