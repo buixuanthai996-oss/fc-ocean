@@ -201,17 +201,20 @@ a.drive{width:100%;text-decoration:none;margin:8px 0 4px}
 .dg summary::-webkit-details-marker{display:none}
 .dg summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);margin-left:10px;transition:transform .2s}
 .dg[open] summary::after{transform:rotate(-135deg)}
-.dg summary span{flex:1}.dg summary b{font:800 24px/1 var(--disp)}
+.dg summary span{flex:1}.dg summary b{font:800 22px/1 var(--disp);padding:5px 8px}
 .dg[open]{padding-bottom:8px}
 .sl span small{margin-left:6px;font-size:11px;color:var(--mut);font-weight:500}
-.v-hi{color:#2f7de1}.v-md{color:var(--ink)}.v-lo{color:var(--mut)}.v-xl{color:var(--loss)}
-:root[data-theme=dark] .v-hi{color:#6aa8ff}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .v-hi{color:#6aa8ff}}
+.pill{display:inline-grid;place-items:center;min-width:2.1em;padding:3px 6px;border-radius:7px;font-family:var(--disp);font-weight:800;line-height:1}
+.c6{background:#137a3a;color:#fff}.c5{background:#3c9f4a;color:#fff}.c4{background:#9cc23a;color:#16210a}
+.c3{background:#f0c330;color:#2a2100}.c2{background:#ee8a2a;color:#2a1400}.c1{background:#d64040;color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 12px}.legend .pill{font-size:12px;font-family:var(--body);font-weight:600;padding:4px 8px}
+.sl output.pill{font-size:17px;justify-self:end}
 .dv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
 .dvg{background:var(--soft);border-radius:12px;padding:10px 12px}
 .dvh{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:14px;padding-bottom:6px;margin-bottom:4px;border-bottom:1px solid var(--line)}
-.dvh b{font:800 26px/1 var(--disp)}
-.dvr{display:flex;justify-content:space-between;font-size:13.5px;padding:2px 0}
-.dvr b{font:700 16px/1.3 var(--disp)}
+.dvh b{font:800 22px/1 var(--disp);padding:4px 7px}
+.dvr{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;padding:2px 0}
+.dvr b{font:700 15px/1 var(--disp);padding:3px 5px;min-width:2em}
 .tech{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
 .tk{color:var(--flood);font-size:17px;letter-spacing:1px;line-height:1}.tk em{font-style:normal;color:rgba(255,255,255,.25)}
 .ft{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:rgba(255,255,255,.8);background:rgba(255,255,255,.1);border-radius:999px;padding:3px 9px 3px 4px}
@@ -280,7 +283,7 @@ legend small{font-weight:500;color:var(--mut)}
 .kp div{background:var(--soft);border-radius:12px;padding:10px 6px;text-align:center}
 .kp b{display:block;font:800 28px/1 var(--disp)}
 .kp span{font-size:12px;color:var(--mut)}
-.sl{display:grid;grid-template-columns:7em minmax(0,1fr) 2.2em;align-items:center;gap:10px;font-size:14px;font-weight:500;margin-bottom:6px}
+.sl{display:grid;grid-template-columns:8.2em minmax(0,1fr) 2.8em;align-items:center;gap:10px;font-size:14px;font-weight:500;margin-bottom:6px}
 .sl input{width:100%;accent-color:var(--brand);height:32px}
 .sl output{font:700 20px/1 var(--disp);text-align:right}
 h3{font:700 16px/1.3 var(--body);margin:18px 0 10px}
@@ -321,16 +324,17 @@ h3{font:700 16px/1.3 var(--body);margin:18px 0 10px}
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ATTR=[['pac','Tốc độ'],['sho','Sút'],['pas','Chuyền'],['dri','Rê bóng'],['def','Phòng thủ'],['phy','Thể lực']];
+const ATTR=[['pac','Tốc độ'],['sho','Dứt điểm'],['pas','Chuyền'],['dri','Rê bóng'],['def','Phòng thủ'],['phy','Thể lực']];
 const DET={pac:[['acc','Tăng tốc',45],['spr','Tốc độ chạy',55]],
-  sho:[['pos','Chọn vị trí',5],['fin','Dứt điểm',45],['spw','Lực sút',20],['lsh','Sút xa',20],['vol','Vô-lê',5],['pen','Penalty',5]],
-  pas:[['vis','Tầm nhìn',20],['cro','Tạt bóng',20],['fk','Đá phạt',5],['spa','Chuyền ngắn',35],['lpa','Chuyền dài',15],['cur','Sút xoáy',5]],
-  dri:[['agi','Khéo léo',10],['bal','Thăng bằng',5],['rea','Phản ứng',5],['bco','Giữ bóng',30],['drb','Rê bóng',45],['com','Bình tĩnh',5]],
-  def:[['int','Cắt bóng',20],['hea','Đánh đầu',10],['mar','Kèm người',30],['stk','Lấy bóng',30],['sli','Xoạc bóng',10]],
-  phy:[['jum','Nhảy',5],['sta','Thể lực',25],['str','Sức mạnh',50],['agg','Quyết đoán',20]]};
+  sho:[['fin','Sút chính xác',40],['spw','Lực sút',20],['lsh','Sút xa',15],['cur','Sút xoáy',10],['pos','Chọn vị trí',10],['vol','Vô-lê',5]],
+  pas:[['spa','Chuyền ngắn',35],['vis','Tầm nhìn',25],['lpa','Chuyền dài',20],['cro','Tạt bóng',15],['fk','Đá phạt',5]],
+  dri:[['drb','Rê bóng',40],['bco','Giữ bóng',30],['agi','Khéo léo',15],['bal','Thăng bằng',5],['rea','Phản ứng',5],['com','Bình tĩnh',5]],
+  def:[['mar','Kèm người',30],['stk','Tắc bóng',30],['int','Cắt bóng',20],['hea','Đánh đầu',10],['sli','Xoạc bóng',10]],
+  phy:[['str','Sức mạnh',40],['sta','Sức bền',35],['agg','Quyết đoán',15],['jum','Bật nhảy',10]]};
 const catVal=(det,c)=>Math.round(DET[c].reduce((s,[k,,w])=>s+(+det[k]||50)*w,0)/100);
 function ensureDet(P){P.attrs=P.attrs||{};if(!P.det){P.det={};for(const[c]of ATTR)for(const[k]of DET[c])P.det[k]=+P.attrs[c]||60}for(const[c]of ATTR){for(const[k]of DET[c])if(P.det[k]==null)P.det[k]=+P.attrs[c]||60;P.attrs[c]=catVal(P.det,c)}}
-const vcls=v=>v>=85?'v-hi':v>=70?'v-md':v>=50?'v-lo':'v-xl';
+const vcls=v=>'pill c'+(v>=90?6:v>=80?5:v>=70?4:v>=60?3:v>=50?2:1);
+const LEGEND=`<div class="legend" aria-label="Thang màu chỉ số">${[[6,'90+'],[5,'80–89'],[4,'70–79'],[3,'60–69'],[2,'50–59'],[1,'dưới 50']].map(([c,t])=>`<span class="pill c${c}">${t}</span>`).join('')}</div>`;
 const POS={GK:'Thủ môn',HV:'Hậu vệ',TV:'Tiền vệ',TD:'Tiền đạo'};
 const RES={W:'Thắng',D:'Hoà',L:'Thua'},RES1={W:'T',D:'H',L:'B'};
 const BOARDS={g:['Phá lưới','Vua phá lưới','bàn thắng',s=>s.g],a:['Kiến tạo','Vua kiến tạo','kiến tạo',s=>s.a],ga:['Bàn + kiến tạo','Đóng góp nhiều nhất','bàn + kiến tạo',s=>s.g+s.a],apps:['Ra sân','Chăm ra sân nhất','trận đã đá',s=>s.apps]};
@@ -614,12 +618,12 @@ function openPlayer(id){const p=id&&pById(id);
   ${canWrite?`<form id="pf" novalidate><div class="row2" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)"><label class="f">Tên cầu thủ<input id="pName" value="${esc(P.name)}" placeholder="Ví dụ: Minh Quân" autocomplete="off"></label><label class="f">Số áo<input id="pNum" inputmode="numeric" value="${esc(P.num)}" placeholder="10"></label></div>
   <label class="f">Vị trí<select id="pPos">${Object.entries(POS).map(([k,v])=>`<option value="${k}"${k===P.pos?' selected':''}>${v}</option>`).join('')}</select></label>
   <h3>Kỹ thuật và thuận chân</h3><div id="pStars">${starRows(P)}</div>
-  <h3>Chỉ số chi tiết (1–99)</h3><p class="gd" style="margin:-4px 0 10px">Mỗi chỉ số tổng tự tính từ các chỉ số con theo tỉ trọng giống FIFA. Bấm vào từng nhóm để chỉnh.</p>${ATTR.map(([c,t])=>`<details class="dg"><summary><span>${t}</span><b id="c-${c}" class="${vcls(P.attrs[c])}">${P.attrs[c]}</b></summary>${DET[c].map(([k,n,w])=>`<label class="sl"><span>${n}<small>${w}%</small></span><input type="range" min="1" max="99" data-d="${k}" data-c="${c}" value="${+P.det[k]}"><output id="o-${k}">${+P.det[k]}</output></label>`).join('')}</details>`).join('')}
+  <h3>Chỉ số chi tiết (1–99)</h3><p class="gd" style="margin:-4px 0 10px">Mỗi chỉ số tổng tự tính từ các chỉ số con theo tỉ trọng giống FIFA. Bấm vào từng nhóm để chỉnh.</p>${LEGEND}${ATTR.map(([c,t])=>`<details class="dg"><summary><span>${t}</span><b id="c-${c}" class="${vcls(P.attrs[c])}">${P.attrs[c]}</b></summary>${DET[c].map(([k,n,w])=>`<label class="sl"><span>${n}<small>${w}%</small></span><input type="range" min="1" max="99" data-d="${k}" data-c="${c}" value="${+P.det[k]}"><output id="o-${k}" class="${vcls(+P.det[k])}">${+P.det[k]}</output></label>`).join('')}</details>`).join('')}
   <p class="err" id="pErr"></p><div class="actions">${p?'<button type="button" class="btn danger" data-act="delPlayer">Xoá cầu thủ</button>':''}<button class="btn pri" type="submit">${p?'Lưu thay đổi':'Thêm vào đội'}</button></div></form>`:''}`);if(p){phl='g';drawPHL(p.id)}}
 const TECH=[['skill','Kỹ thuật'],['lf','Chân trái'],['rf','Chân phải']];
 function techHtml(P){const s=+P.skill||3;return `<span class="tk" aria-label="Kỹ thuật ${s} sao">${'★'.repeat(s)}<em>${'★'.repeat(5-s)}</em></span><span class="ft" title="Chân trái"><b>${+P.lf||3}</b>Trái</span><span class="ft" title="Chân phải"><b>${+P.rf||3}</b>Phải</span>`}
 function starRows(P){return TECH.map(([k,t])=>`<div class="strow"><span>${t}</span><div class="stars" role="radiogroup" aria-label="${t}">${[1,2,3,4,5].map(v=>`<button type="button" role="radio" aria-checked="${+P[k]===v}" aria-label="${t} ${v}" class="${v<=+P[k]?'on':''}" data-act="star" data-f="${k}" data-v="${v}">${k==='skill'?'★':v}</button>`).join('')}</div></div>`).join('')}
-function detailView(P){return `<h3>Chỉ số chi tiết</h3><div class="dv">${ATTR.map(([c,t])=>`<div class="dvg"><div class="dvh"><span>${t}</span><b class="${vcls(P.attrs[c])}">${P.attrs[c]}</b></div>${DET[c].map(([k,n])=>`<div class="dvr"><span>${n}</span><b class="${vcls(+P.det[k])}">${+P.det[k]}</b></div>`).join('')}</div>`).join('')}</div>`}
+function detailView(P){return `<h3>Chỉ số chi tiết</h3>${LEGEND}<div class="dv">${ATTR.map(([c,t])=>`<div class="dvg"><div class="dvh"><span>${t}</span><b class="${vcls(P.attrs[c])}">${P.attrs[c]}</b></div>${DET[c].map(([k,n])=>`<div class="dvr"><span>${n}</span><b class="${vcls(+P.det[k])}">${+P.det[k]}</b></div>`).join('')}</div>`).join('')}</div>`}
 function drawPHL(pid){const el=$('#pHL');if(!el)return;const all=hlItems();
   const G=all.filter(x=>x.k==='goal'&&x.sc===pid),A=all.filter(x=>x.k==='goal'&&x.as===pid).map(x=>({...x,tagT:'Kiến tạo',t:!x.sc?'Kiến tạo':'Kiến tạo cho '+(x.sc==='og'?'pha phản lưới':x.sc==='guest'?'ngoại binh':pName(x.sc))})),O=all.filter(x=>x.k==='hl'&&x.pid===pid);
   const tabs=[['g','Bàn thắng',G],['a','Kiến tạo',A]];if(O.length)tabs.push(['o','Pha khác',O]);if(!tabs.some(t=>t[0]===phl))phl='g';
@@ -704,7 +708,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#pv').
 $('#shB').addEventListener('change',e=>{const t=e.target;if(F&&t.dataset.g!=null){const g=F.goals[+t.dataset.g];g[t.dataset.f]=t.value;if(t.dataset.f==='v')return;if(t.dataset.f==='s'&&((g.a&&g.a===g.s&&g.a!=='guest')||g.s==='og'))g.a='';drawF()}});
 $('#shB').addEventListener('input',e=>{const t=e.target;
   if(F&&t.dataset.f==='v'){F.goals[+t.dataset.g].v=t.value;return}
-  if(P&&t.dataset.d){const k=t.dataset.d,c=t.dataset.c;P.det[k]=+t.value;$('#o-'+k).textContent=t.value;P.attrs[c]=catVal(P.det,c);const cb=$('#c-'+c);cb.textContent=P.attrs[c];cb.className=vcls(P.attrs[c]);drawP()}
+  if(P&&t.dataset.d){const k=t.dataset.d,c=t.dataset.c;P.det[k]=+t.value;$('#o-'+k).textContent=t.value;$('#o-'+k).className=vcls(+t.value);P.attrs[c]=catVal(P.det,c);const cb=$('#c-'+c);cb.textContent=P.attrs[c];cb.className=vcls(P.attrs[c]);drawP()}
   else if(P&&t.dataset.k){P.attrs[t.dataset.k]=+t.value;$('#o-'+t.dataset.k).textContent=t.value;drawP()}
   else if(P&&(t.id==='pName'||t.id==='pNum'||t.id==='pPos')){P.name=$('#pName').value.trim();P.num=$('#pNum').value.replace(/\D/g,'');P.pos=$('#pPos').value;drawP()}
   else if(t.id==='fCost'){const d=t.value.replace(/\D/g,'');t.value=d?nf.format(+d):'';if(F){F.cost=+d||0;drawF()}}});
