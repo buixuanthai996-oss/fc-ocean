@@ -1,2 +1,2 @@
-// Dán link Web App của Google Apps Script vào giữa hai dấu nháy (xem README.md, bước 1).
-window.FC_API = '';
+// Link Web App của Google Apps Script (máy chủ dữ liệu & video của FC.OCEAN).
+window.FC_API = 'https://script.google.com/macros/s/AKfycbyRMv5Fx6JquSyBm28aeQ9OW7w8qIGnPH1IbprCXcDrQzNQaxQthxIqKpoCL3Y_Rntp3Q/exec';
