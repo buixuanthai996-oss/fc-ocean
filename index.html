@@ -308,7 +308,7 @@ const nf=new Intl.NumberFormat('vi-VN');
 const vnd=n=>nf.format(Math.round(n||0))+' đ';
 const fmtD=d=>{if(!d)return'';const[y,m,x]=d.split('-');return `${x}/${m}/${y}`};
 const pById=id=>S.players.find(p=>p.id===id);
-const pName=id=>id==='og'?'Đối thủ phản lưới':(pById(id)?.name||'Cầu thủ đã xoá');
+const pName=id=>id==='og'?'Đối thủ phản lưới':id==='guest'?'Ngoại binh':!id?'Không ghi tên':(pById(id)?.name||'Cầu thủ đã xoá');
 const ovr=p=>{const a=p.attrs||{};return Math.round(ATTR.reduce((s,[k])=>s+(+a[k]||50),0)/ATTR.length)};
 const result=x=>{const u=(x.goals||[]).length,t=+x.oppGoals||0;return u>t?'W':u<t?'L':'D'};
 const share=x=>{const n=(x.players||[]).length,c=+x.cost||0;return n&&c?Math.ceil(c/n/1000)*1000:0};
@@ -446,7 +446,7 @@ function vFund(){
   ${noCost?`<p class="gd">${noCost} trận chưa ghi tiền. Mở trận ở mục Trận đấu để nhập tổng tiền.</p>`:''}</section>`}
 
 function hlItems(){const it=[];
-  for(const x of S.matches)(x.goals||[]).forEach((g,i)=>{if(g.fid)it.push({k:'goal',sc:g.s,as:g.a||'',fid:g.fid,url:g.url,th:g.th,kind:g.kind||'video',src:'g:'+x.id+':'+i,mid:x.id,t:g.s==='og'?'Đối thủ phản lưới nhà':'Bàn thắng của '+pName(g.s),s:`Gặp ${x.opp}, ${fmtD(x.date)}${g.a?', kiến tạo '+pName(g.a):''}`,d:x.date,ts:(x.ts||0)+i})});
+  for(const x of S.matches)(x.goals||[]).forEach((g,i)=>{if(g.fid)it.push({k:'goal',sc:g.s,as:g.a||'',fid:g.fid,url:g.url,th:g.th,kind:g.kind||'video',src:'g:'+x.id+':'+i,mid:x.id,t:!g.s?'Bàn thắng':g.s==='guest'?'Bàn thắng của ngoại binh':g.s==='og'?'Đối thủ phản lưới nhà':'Bàn thắng của '+pName(g.s),s:`Gặp ${x.opp}, ${fmtD(x.date)}${g.a?', kiến tạo '+pName(g.a):''}`,d:x.date,ts:(x.ts||0)+i})});
   for(const h of S.highlights){if(!h.fid)continue;const x=h.mid&&S.matches.find(m=>m.id===h.mid);
     it.push({k:'hl',pid:h.pid||'',id:h.id,fid:h.fid,url:h.url,th:h.th,kind:h.kind||'video',src:'h:'+h.id,mid:h.mid,t:h.title||'Highlight',s:[h.pid?pName(h.pid):'',x?'Gặp '+x.opp:'',fmtD(h.date)].filter(Boolean).join(', '),d:h.date||'',ts:h.ts||0})}
   return it.sort((a,b)=>(b.d||'').localeCompare(a.d||'')||b.ts-a.ts)}
@@ -526,16 +526,15 @@ function drawF(){if(!F)return;
   const pool=(F.players.length?sortedP().filter(p=>F.players.includes(p.id)):sortedP());
   const opt=(sel,ex,none)=>(none?`<option value="">${none}</option>`:'')+pool.filter(p=>p.id!==ex).map(p=>`<option value="${esc(p.id)}"${p.id===sel?' selected':''}>${esc(p.name)}</option>`).join('');
   $('#fG').innerHTML=F.goals.length?`<div class="ghd"><span></span><span>Người ghi bàn</span><span>Người kiến tạo</span><span></span></div>`+F.goals.map((g,i)=>`<div class="grow"><span class="gn">${i+1}</span>
-  <select data-g="${i}" data-f="s" aria-label="Người ghi bàn ${i+1}"><option value="">Chọn người</option>${opt(g.s,null,'').replace('<option value=""></option>','')}<option value="og"${g.s==='og'?' selected':''}>Đối thủ phản lưới</option></select>
-  <select data-g="${i}" data-f="a" aria-label="Người kiến tạo ${i+1}">${opt(g.a,g.s,'Không có')}</select>
+  <select data-g="${i}" data-f="s" aria-label="Người ghi bàn ${i+1}"><option value="">Không ghi tên</option>${opt(g.s,null,'')}<option value="guest"${g.s==='guest'?' selected':''}>Ngoại binh</option><option value="og"${g.s==='og'?' selected':''}>Đối thủ phản lưới</option></select>
+  <select data-g="${i}" data-f="a" aria-label="Người kiến tạo ${i+1}">${opt(g.a,g.s,'Không có')}<option value="guest"${g.a==='guest'?' selected':''}>Ngoại binh</option></select>
   <button type="button" data-act="rmG" data-i="${i}" aria-label="Bỏ bàn ${i+1}">×</button>
   <div class="gv">${g.busy?`<span class="ok" style="color:var(--mut)">Đang tải video bàn ${i+1} lên Drive…</span>`:g.fid?`<span class="gthumb">${g.th?`<img src="${esc(g.th)}" alt="">`:''}</span><span class="ok">Đã lưu video lên Drive</span><button type="button" class="link" data-act="rmGV" data-i="${i}">Bỏ video</button>`:MC?`<label class="upsm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Tải video bàn ${i+1}<input type="file" accept="video/*" data-gup="${i}" hidden></label>`:'<span class="st" style="color:var(--mut)">Kết nối Google Drive để tải video</span>'}</div></div>`).join(''):'<p class="empty" style="padding:4px 0 12px">Hoà 0–0 hoặc chưa nhập bàn nào.</p>'}
 async function saveMatch(){const err=$('#fErr');if(upBusy||F.goals.some(g=>g.busy))return err.textContent='Đợi video tải lên Drive xong rồi lưu trận.';F.date=$('#fDate').value;F.cost=+($('#fCost').value.replace(/\D/g,''))||0;F.paid=(F.paid||[]).filter(id=>F.players.includes(id));F.opp=$('#fOpp').value.trim();
   if(!F.date)return err.textContent='Chọn ngày đá.';
   if(!F.opp)return err.textContent='Nhập tên đội đối thủ.';
-  if(F.goals.some(g=>!g.s))return err.textContent='Mỗi bàn thắng cần chọn người ghi bàn.';
   F.goals.forEach(g=>{delete g.busy;delete g.v});delete F.video;
-  F.goals.forEach(g=>{if(g.s==='og'||g.a===g.s)g.a=g.a===g.s?'':g.a;[g.s,g.a].forEach(id=>{if(id&&id!=='og'&&!F.players.includes(id))F.players.push(id)})});
+  F.goals.forEach(g=>{if(g.s==='og'||(g.a&&g.a===g.s&&g.a!=='guest'))g.a='';[g.s,g.a].forEach(id=>{if(id&&pById(id)&&!F.players.includes(id))F.players.push(id)})});
   if(!F.players.length)return err.textContent='Chọn ít nhất một người tham gia.';
   err.textContent='';const isNew=!S.matches.some(m=>m.id===F.id);
   if(isNew&&MC&&!F.folder){try{F.folder=await ensureFolder(F)}catch(e){toast('Đã lưu trận, nhưng chưa tạo được thư mục trên Google Drive')}}
@@ -579,7 +578,7 @@ function openPlayer(id){const p=id&&pById(id);
   <h3>Chỉ số (1–99)</h3>${ATTR.map(([k,t])=>`<label class="sl"><span>${t}</span><input type="range" min="1" max="99" data-k="${k}" value="${+P.attrs[k]}"><output id="o-${k}">${+P.attrs[k]}</output></label>`).join('')}
   <p class="err" id="pErr"></p><div class="actions">${p?'<button type="button" class="btn danger" data-act="delPlayer">Xoá cầu thủ</button>':''}<button class="btn pri" type="submit">${p?'Lưu thay đổi':'Thêm vào đội'}</button></div></form>`:''}`);if(p){phl='g';drawPHL(p.id)}}
 function drawPHL(pid){const el=$('#pHL');if(!el)return;const all=hlItems();
-  const G=all.filter(x=>x.k==='goal'&&x.sc===pid),A=all.filter(x=>x.k==='goal'&&x.as===pid).map(x=>({...x,t:'Kiến tạo cho '+(x.sc==='og'?'pha phản lưới':pName(x.sc))})),O=all.filter(x=>x.k==='hl'&&x.pid===pid);
+  const G=all.filter(x=>x.k==='goal'&&x.sc===pid),A=all.filter(x=>x.k==='goal'&&x.as===pid).map(x=>({...x,t:!x.sc?'Kiến tạo':'Kiến tạo cho '+(x.sc==='og'?'pha phản lưới':x.sc==='guest'?'ngoại binh':pName(x.sc))})),O=all.filter(x=>x.k==='hl'&&x.pid===pid);
   const tabs=[['g','Bàn thắng',G],['a','Kiến tạo',A]];if(O.length)tabs.push(['o','Pha khác',O]);if(!tabs.some(t=>t[0]===phl))phl='g';
   const cur=tabs.find(t=>t[0]===phl)[2];
   el.innerHTML=`<h3>Highlight của ${esc(pName(pid))}</h3><div class="seg2" role="tablist">${tabs.map(([k,t,l])=>`<button role="tab" data-act="phl" data-k="${k}" data-p="${esc(pid)}" aria-selected="${k===phl}">${t} (${l.length})</button>`).join('')}</div>
@@ -652,13 +651,13 @@ document.addEventListener('change',async e=>{const t=e.target;if(t.id==='hlP'){h
   if(t.dataset.mup!=null){t.value='';await upMatch(t.dataset.mup,fs)}
   else if(t.dataset.gup!=null){const i=+t.dataset.gup;t.value='';if(!F)return;const g=F.goals[i];if(!g)return;F.opp=$('#fOpp').value.trim();F.date=$('#fDate').value||F.date;
     if(!F.opp){$('#fErr').textContent='Nhập tên đối thủ trước, để app đặt tên thư mục trận trên Drive.';$('#fOpp').focus();return}$('#fErr').textContent='';g.busy=1;drawF();
-    let r=null;try{const fo=await ensureFolder(F);F.folder=fo;r=await driveUpload(fs[0],fo.id,`Bàn ${i+1} - ${g.s?pName(g.s):'chưa chọn người'}`)}catch(err){upErr(err)}
+    let r=null;try{const fo=await ensureFolder(F);F.folder=fo;r=await driveUpload(fs[0],fo.id,`Bàn ${i+1}${g.s?' - '+pName(g.s):''}`)}catch(err){upErr(err)}
     if(F&&F.goals[i]){delete F.goals[i].busy;if(r)Object.assign(F.goals[i],r)}drawF()}
   else if(t.id==='hFile'){$('#hFn').textContent=fs[0].name+' ('+(fs[0].size/1048576).toFixed(1)+' MB)'}});
 $('#pv').addEventListener('click',e=>{if(e.target.id==='pv')pvClose()});
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#pv').hidden)pvClose();else if(!$('#ov').hidden)closeSheet()});
-$('#shB').addEventListener('change',e=>{const t=e.target;if(F&&t.dataset.g!=null){const g=F.goals[+t.dataset.g];g[t.dataset.f]=t.value;if(t.dataset.f==='v')return;if(t.dataset.f==='s'&&(g.a===g.s||g.s==='og'))g.a='';drawF()}});
+$('#shB').addEventListener('change',e=>{const t=e.target;if(F&&t.dataset.g!=null){const g=F.goals[+t.dataset.g];g[t.dataset.f]=t.value;if(t.dataset.f==='v')return;if(t.dataset.f==='s'&&((g.a&&g.a===g.s&&g.a!=='guest')||g.s==='og'))g.a='';drawF()}});
 $('#shB').addEventListener('input',e=>{const t=e.target;
   if(F&&t.dataset.f==='v'){F.goals[+t.dataset.g].v=t.value;return}
   if(P&&t.dataset.k){P.attrs[t.dataset.k]=+t.value;$('#o-'+t.dataset.k).textContent=t.value;drawP()}
