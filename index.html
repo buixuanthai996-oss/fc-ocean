@@ -223,6 +223,16 @@ a.drive{width:100%;text-decoration:none;margin:8px 0 4px}
 .stars{display:flex;gap:6px}
 .stars button{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font:700 17px/1 var(--disp);color:var(--mut)}
 .stars button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.face{flex:none;position:relative;width:96px;height:96px;border-radius:18px;overflow:hidden;background:rgba(255,255,255,.08);display:grid;place-items:center;color:rgba(255,255,255,.45)}
+.face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.face svg{width:52px;height:52px}
+.bio:empty{display:none}
+.bio{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.bio span{font-size:12.5px;color:rgba(255,255,255,.85);background:rgba(255,255,255,.1);border-radius:8px;padding:4px 9px}.bio b{font:700 16px/1 var(--disp);color:#fff;margin-right:3px}
+.jer{position:relative;overflow:hidden}.jer img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.jer i{position:absolute;right:0;bottom:0;min-width:18px;padding:2px 3px;border-radius:6px 0 0 0;background:var(--brand);font:800 12px/1 var(--disp);font-style:normal;text-align:center;z-index:1}
+.fup{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.fup .face{width:72px;height:72px;border-radius:14px;background:var(--pitch)}.fup .face svg{width:38px;height:38px}
+.fup .btns{margin:0;flex:1;display:flex;gap:8px;flex-wrap:wrap}.fup .btn{flex:none;cursor:pointer}
 .tline{display:flex;align-items:center;gap:8px;margin-top:3px}
 .tks{color:var(--flood);font-size:13px;letter-spacing:1px;line-height:1}.tks em{font-style:normal;color:var(--line)}
 .fm{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--mut)}
@@ -276,7 +286,8 @@ legend small{font-weight:500;color:var(--mut)}
 .quick button{min-height:36px;padding:0 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-size:13px}
 /* thẻ cầu thủ */
 .pc{border-radius:20px;padding:16px 14px 6px;margin-bottom:14px}
-.pc-top{display:flex;align-items:flex-end;gap:14px}
+.pc-top{display:flex;align-items:center;gap:14px}
+.pc-id .ovr{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}.pc-id .ovr b{font-size:58px}
 .ovr b{display:block;font:800 76px/.8 var(--disp);color:#ff4a52}
 .ovr span{font-size:12px;color:rgba(255,255,255,.8)}
 .pc-id{flex:1}
@@ -475,7 +486,7 @@ function vMatches(){$('#band').innerHTML='';
 
 function vPlayers(){$('#band').innerHTML='';const st=stats();
   $('#main').innerHTML=`${modeNote()}<section class="sec"><div class="sec-h"><h2>Cầu thủ <small style="font:500 15px var(--body);color:var(--mut)">${S.players.length} người</small></h2>${canWrite?'<button class="btn pri" data-act="newPlayer">Thêm cầu thủ</button>':''}</div>
-  ${S.players.length?sortedP().map(p=>{const s=st[p.id];return `<button class="pl" data-act="openPlayer" data-id="${esc(p.id)}"><span class="jer">${esc(p.num||'–')}</span><span><strong>${esc(p.name)}</strong><small>${POS[p.pos]||'Chưa rõ vị trí'}, ${s.apps} trận, ${s.g} bàn, ${s.a} kiến tạo</small><span class="tline">${techMini(p)}</span></span><span class="ov-n">${ovr(p)}<small>chỉ số</small></span></button>`}).join(''):'<p class="empty">Đội chưa có ai. Thêm cầu thủ để bắt đầu.</p>'}</section>`}
+  ${S.players.length?sortedP().map(p=>{const s=st[p.id];return `<button class="pl" data-act="openPlayer" data-id="${esc(p.id)}"><span class="jer">${faceSrc(p)?`<img src="${esc(faceSrc(p))}" alt=""><i>${esc(p.num||'–')}</i>`:esc(p.num||'–')}</span><span><strong>${esc(p.name)}</strong><small>${POS[p.pos]||'Chưa rõ vị trí'}, ${s.apps} trận, ${s.g} bàn, ${s.a} kiến tạo</small><span class="tline">${techMini(p)}</span></span><span class="ov-n">${ovr(p)}<small>chỉ số</small></span></button>`}).join(''):'<p class="empty">Đội chưa có ai. Thêm cầu thủ để bắt đầu.</p>'}</section>`}
 
 function vFund(){
   const dv=Object.values(debts()),owe=dv.reduce((s,x)=>s+x.owe,0),got=dv.reduce((s,x)=>s+x.paid,0);
@@ -617,14 +628,31 @@ function openPlayer(id){const p=id&&pById(id);
   P=p?JSON.parse(JSON.stringify(p)):{id:uid(),name:'',num:'',pos:'TV',attrs:Object.fromEntries(ATTR.map(([k])=>[k,60]))};
   P.attrs=P.attrs||{};ATTR.forEach(([k])=>{if(P.attrs[k]==null)P.attrs[k]=60});ensureDet(P);['skill','lf','rf'].forEach(k=>{P[k]=Math.min(5,Math.max(1,+P[k]||3))});
   const s=p?stats()[p.id]:{apps:0,g:0,a:0,w:0};
-  sheet(p?'Thẻ cầu thủ':'Thêm cầu thủ',`<div class="pc grass"><div class="pc-top"><div class="ovr"><b id="pOvr">${ovr(P)}</b><span>Chỉ số tổng</span></div><div class="pc-id"><span class="meta" id="pMeta">${P.num?'Số '+esc(P.num)+', ':''}${POS[P.pos]||''}</span><strong id="pNm">${esc(P.name||'Cầu thủ mới')}</strong><div class="tech" id="pTech">${techHtml(P)}</div></div></div><div class="radar" id="pRad">${radar(P.attrs)}</div></div>
+  sheet(p?'Thẻ cầu thủ':'Thêm cầu thủ',`<div class="pc grass"><div class="pc-top"><div class="face" id="pFaceBox">${faceHtml(P)}</div><div class="pc-id"><div class="ovr"><b id="pOvr">${ovr(P)}</b><span>Chỉ số tổng</span></div><span class="meta" id="pMeta">${P.num?'Số '+esc(P.num)+', ':''}${POS[P.pos]||''}</span><strong id="pNm">${esc(P.name||'Cầu thủ mới')}</strong><div class="tech" id="pTech">${techHtml(P)}</div></div></div><div class="bio" id="pBio">${bioHtml(P)}</div><div class="radar" id="pRad">${radar(P.attrs)}</div></div>
   ${p?`<div class="kp"><div><b>${s.apps}</b><span>Trận</span></div><div><b>${s.g}</b><span>Bàn</span></div><div><b>${s.a}</b><span>Kiến tạo</span></div><div><b>${s.apps?Math.round(s.w/s.apps*100):0}%</b><span>Thắng</span></div></div>${canWrite?'':detailView(P)}<section id="pHL"></section>`:''}
   ${canWrite?`<form id="pf" novalidate><div class="row2" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)"><label class="f">Tên cầu thủ<input id="pName" value="${esc(P.name)}" placeholder="Ví dụ: Minh Quân" autocomplete="off"></label><label class="f">Số áo<input id="pNum" inputmode="numeric" value="${esc(P.num)}" placeholder="10"></label></div>
+  <div class="fup"><div class="face" id="pFaceEd">${faceHtml(P)}</div><div class="btns"><label class="btn ghost"><span id="pFaceL">${faceSrc(P)?'Đổi ảnh':'Chọn ảnh mặt'}</span><input type="file" id="pFace" accept="image/*" hidden></label><button type="button" class="btn ghost" id="pFaceRm" data-act="rmFace"${faceSrc(P)?'':' hidden'}>Bỏ ảnh</button></div></div>
+  <div class="row2" style="grid-template-columns:1fr 1fr"><label class="f">Chiều cao (cm)<input id="pH" inputmode="numeric" value="${esc(P.h||'')}" placeholder="172"></label><label class="f">Cân nặng (kg)<input id="pW" inputmode="numeric" value="${esc(P.w||'')}" placeholder="68"></label></div><label class="f">Ngày sinh<input id="pDob" type="date" value="${esc(/^\d{4}-\d{2}-\d{2}$/.test(P.dob||'')?P.dob:'')}" max="${today()}"></label>
   <label class="f">Vị trí<select id="pPos">${Object.entries(POS).map(([k,v])=>`<option value="${k}"${k===P.pos?' selected':''}>${v}</option>`).join('')}</select></label>
   <h3>Kỹ thuật và thuận chân</h3><div id="pStars">${starRows(P)}</div>
   <h3>Chỉ số chi tiết (1–99)</h3><p class="gd" style="margin:-4px 0 10px">Mỗi chỉ số tổng tự tính từ các chỉ số con theo tỉ trọng giống FIFA. Bấm vào từng nhóm để chỉnh.</p>${LEGEND}${ATTR.map(([c,t])=>`<details class="dg"><summary><span>${t}</span><b id="c-${c}" class="${vcls(P.attrs[c])}">${P.attrs[c]}</b></summary>${DET[c].map(([k,n,w])=>`<label class="sl"><span>${n}<small>${w}%</small></span><input type="range" min="1" max="99" data-d="${k}" data-c="${c}" value="${+P.det[k]}"><output id="o-${k}" class="${vcls(+P.det[k])}">${+P.det[k]}</output></label>`).join('')}</details>`).join('')}
   <p class="err" id="pErr"></p><div class="actions">${p?'<button type="button" class="btn danger" data-act="delPlayer">Xoá cầu thủ</button>':''}<button class="btn pri" type="submit">${p?'Lưu thay đổi':'Thêm vào đội'}</button></div></form>`:''}`);if(p){phl='g';drawPHL(p.id)}}
 const TECH=[['skill','Kỹ thuật'],['lf','Chân trái'],['rf','Chân phải']];
+const FACE_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4 21c.8-4.2 4-6.5 8-6.5s7.2 2.3 8 6.5"/></svg>';
+const faceSrc=p=>/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p&&p.face||'')?p.face:'';
+const faceHtml=p=>{const f=faceSrc(p);return f?`<img src="${esc(f)}" alt="Ảnh ${esc(p.name||'cầu thủ')}">`:FACE_SVG};
+const age=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');if(!m)return 0;const t=new Date(),b=new Date(+m[1],+m[2]-1,+m[3]);let a=t.getFullYear()-b.getFullYear();if(t<new Date(t.getFullYear(),b.getMonth(),b.getDate()))a--;return a>0&&a<100?a:0};
+const numIn=(v,lo,hi)=>{const n=Math.round(+String(v||'').replace(',','.'));return n>=lo&&n<=hi?n:''};
+function bioHtml(p){const a=age(p.dob),it=[];
+  if(+p.h)it.push(`<span><b>${(+p.h/100).toFixed(2).replace('.',',')}</b>m</span>`);
+  if(+p.w)it.push(`<span><b>${+p.w}</b>kg</span>`);
+  if(a)it.push(`<span><b>${a}</b>tuổi</span>`);
+  return it.join('')}
+async function faceFrom(file){const url=URL.createObjectURL(file);try{const im=new Image();im.src=url;await im.decode();
+  const w=im.naturalWidth,h=im.naturalHeight,s=Math.min(w,h),sx=(w-s)/2,sy=Math.max(0,(h-s)*.3),N=240;
+  const c=document.createElement('canvas');c.width=c.height=N;c.getContext('2d').drawImage(im,sx,sy,s,s,0,0,N,N);return c.toDataURL('image/jpeg',.8)}
+  finally{URL.revokeObjectURL(url)}}
+function drawFace(){const f=$('#pFaceBox');if(f)f.innerHTML=faceHtml(P);const g=$('#pFaceEd');if(g)g.innerHTML=faceHtml(P);const r=$('#pFaceRm');if(r)r.hidden=!faceSrc(P);const l=$('#pFaceL');if(l)l.textContent=faceSrc(P)?'Đổi ảnh':'Chọn ảnh mặt';const b=$('#pBio');if(b)b.innerHTML=bioHtml(P)}
 function techMini(p){const s=Math.min(5,Math.max(1,+p.skill||3));return `<span class="tks" aria-label="Kỹ thuật ${s} sao">${'★'.repeat(s)}<em>${'★'.repeat(5-s)}</em></span><span class="fm"><b>${+p.lf||3}</b>Trái</span><span class="fm"><b>${+p.rf||3}</b>Phải</span>`}
 function techHtml(P){const s=+P.skill||3;return `<span class="tk" aria-label="Kỹ thuật ${s} sao">${'★'.repeat(s)}<em>${'★'.repeat(5-s)}</em></span><span class="ft" title="Chân trái"><b>${+P.lf||3}</b>Trái</span><span class="ft" title="Chân phải"><b>${+P.rf||3}</b>Phải</span>`}
 function starRows(P){return TECH.map(([k,t])=>`<div class="strow"><span>${t}</span><div class="stars" role="radiogroup" aria-label="${t}">${[1,2,3,4,5].map(v=>`<button type="button" role="radio" aria-checked="${+P[k]===v}" aria-label="${t} ${v}" class="${v<=+P[k]?'on':''}" data-act="star" data-f="${k}" data-v="${v}">${k==='skill'?'★':v}</button>`).join('')}</div></div>`).join('')}
@@ -637,7 +665,8 @@ function drawPHL(pid){const el=$('#pHL');if(!el)return;const all=hlItems();
   ${cur.length?`<div class="hgrid">${cur.map(x=>tile(x)).join('')}</div>`:`<p class="empty" style="padding:6px 0 14px">${phl==='a'?'Chưa có video kiến tạo nào. Video bàn thắng có ghi người kiến tạo sẽ tự hiện ở đây.':phl==='g'?'Chưa có video bàn thắng nào. Tải video khi nhập bàn thắng của cầu thủ này.':'Chưa có pha nào.'}</p>`}`}
 function drawP(){if(!P)return;if($('#pTech'))$('#pTech').innerHTML=techHtml(P);$('#pOvr').textContent=ovr(P);$('#pRad').innerHTML=radar(P.attrs);
   $('#pNm').textContent=P.name||'Cầu thủ mới';$('#pMeta').textContent=(P.num?'Số '+P.num+', ':'')+(POS[P.pos]||'')}
-async function savePlayer(){ensureDet(P);P.name=$('#pName').value.trim();P.num=$('#pNum').value.replace(/\D/g,'').slice(0,3);P.pos=$('#pPos').value;
+function readBio(){if(!$('#pH'))return;P.h=numIn($('#pH').value,100,230);P.w=numIn($('#pW').value,30,200);P.dob=$('#pDob').value||'';['h','w','dob'].forEach(k=>{if(!P[k])delete P[k]})}
+async function savePlayer(){ensureDet(P);P.name=$('#pName').value.trim();P.num=$('#pNum').value.replace(/\D/g,'').slice(0,3);P.pos=$('#pPos').value;readBio();
   if(!P.name)return $('#pErr').textContent='Nhập tên cầu thủ.';
   const isNew=!pById(P.id);try{await put('players',P);closeSheet();toast(isNew?'Đã thêm cầu thủ':'Đã lưu thẻ cầu thủ')}catch(e){}}
 
@@ -683,6 +712,7 @@ const A={
   rmGV:b=>{const g=F.goals[+b.dataset.i];['fid','url','th','kind'].forEach(k=>delete g[k]);drawF()},
   lock:()=>{PIN='';canWrite=false;try{localStorage.removeItem('fc-pin')}catch(e){}closeSheet();render();toast('Đã thoát chế độ quản lý')},
   unlock:async b=>{const v=$('#sPin').value.trim();if(!v)return;b.disabled=true;const old=PIN;PIN=v;try{await api('check');try{localStorage.setItem('fc-pin',v)}catch(e){}canWrite=true;closeSheet();render();toast('Đã mở chế độ quản lý')}catch(e){PIN=old;$('#pinE').textContent=e&&e.code==='pin'?'Mã không đúng.':'Chưa kiểm tra được, thử lại.';b.disabled=false}},
+  rmFace:()=>{if(!P)return;delete P.face;drawFace()},
   star:b=>{if(!P)return;P[b.dataset.f]=+b.dataset.v;$('#pStars').innerHTML=starRows(P);drawP()},
   phl:b=>{phl=b.dataset.k;drawPHL(b.dataset.p)},
   newHl:openHl,hlf:b=>{hlf=b.dataset.k;render()},delHl:b=>arm(b,async()=>{try{await del('highlights',b.dataset.id);toast('Đã xoá highlight')}catch(e){}}),
@@ -701,6 +731,7 @@ const A={
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=A[b.dataset.act];if(f){e.preventDefault();f(b,e)}});
 document.addEventListener('change',async e=>{const t=e.target;if(t.id==='hlP'){hlp=t.value;render();return}if(t.type!=='file')return;const fs=[...(t.files||[])];if(!fs.length)return;
+  if(t.id==='pFace'){t.value='';if(!P)return;try{P.face=await faceFrom(fs[0]);drawFace()}catch(err){toast('Không đọc được ảnh này, thử ảnh khác (JPG hoặc PNG).')}return}
   if(t.dataset.mup!=null){t.value='';await upMatch(t.dataset.mup,fs)}
   else if(t.dataset.gup!=null){const i=+t.dataset.gup;t.value='';if(!F)return;const g=F.goals[i];if(!g)return;F.opp=$('#fOpp').value.trim();F.date=$('#fDate').value||F.date;
     if(!F.opp){$('#fErr').textContent='Nhập tên đối thủ trước, để app đặt tên thư mục trận trên Drive.';$('#fOpp').focus();return}$('#fErr').textContent='';g.busy=1;drawF();
@@ -712,6 +743,7 @@ $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#pv').hidden)pvClose();else if(!$('#ov').hidden)closeSheet()});
 $('#shB').addEventListener('change',e=>{const t=e.target;if(F&&t.dataset.g!=null){const g=F.goals[+t.dataset.g];g[t.dataset.f]=t.value;if(t.dataset.f==='v')return;if(t.dataset.f==='s'&&((g.a&&g.a===g.s&&g.a!=='guest')||g.s==='og'))g.a='';drawF()}});
 $('#shB').addEventListener('input',e=>{const t=e.target;
+  if(P&&['pH','pW','pDob'].includes(t.id)){readBio();drawFace();return}
   if(F&&t.dataset.f==='v'){F.goals[+t.dataset.g].v=t.value;return}
   if(P&&t.dataset.d){const k=t.dataset.d,c=t.dataset.c;P.det[k]=+t.value;$('#o-'+k).textContent=t.value;$('#o-'+k).className=vcls(+t.value);P.attrs[c]=catVal(P.det,c);const cb=$('#c-'+c);cb.textContent=P.attrs[c];cb.className=vcls(P.attrs[c]);drawP()}
   else if(P&&t.dataset.k){P.attrs[t.dataset.k]=+t.value;$('#o-'+t.dataset.k).textContent=t.value;drawP()}

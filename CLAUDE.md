@@ -34,7 +34,7 @@ Trang tĩnh, không có bước build:
 - Video iPhone thường là HEVC .mov: Safari phát được, Chrome trên Android hoặc máy tính có thể không, khi đó app quay về iframe.
 
 ## Mô hình dữ liệu
-- **Cầu thủ**: `name, num, pos` (`GK` Thủ môn, `HV` Trung vệ, `TV` Tiền vệ, `CA` Cánh, `TD` Tiền đạo), `attrs` (6 chỉ số tổng `pac sho pas dri def phy`, tự tính), `det` (29 chỉ số con, xem `DET` trong index.html), `skill`, `lf`, `rf` (1–5), `sample`.
+- **Cầu thủ**: `name, num, pos` (`GK` Thủ môn, `HV` Trung vệ, `TV` Tiền vệ, `CA` Cánh, `TD` Tiền đạo), `attrs` (6 chỉ số tổng `pac sho pas dri def phy`, tự tính), `det` (29 chỉ số con, xem `DET` trong index.html), `skill`, `lf`, `rf` (1–5), `face` (ảnh mặt dạng data URL JPEG 240×240, cắt vuông), `h` (chiều cao cm), `w` (cân nặng kg), `dob` (ngày sinh `YYYY-MM-DD`, app tự tính tuổi), `sample`.
 - **Trận**: `date, opp, oppGoals, players[], goals[{s, a, fid, url, th, kind}], cost, paid[], folder{id,url}, ts`.
   - Tỉ số đội mình = số phần tử của `goals`.
   - `s` (người ghi bàn) có thể là id cầu thủ, `''` (không ghi tên), `'guest'` (ngoại binh) hoặc `'og'` (đối thủ phản lưới). `a` (người kiến tạo) có thể là id cầu thủ, `''` hoặc `'guest'`.
